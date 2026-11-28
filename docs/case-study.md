@@ -2,7 +2,7 @@
 
 *Built a qualifying survey for home-service businesses so every lead from an ad answers nine quick questions, poor fits get a polite exit, and good leads are scored and sent to booking and to an instant text. Used the Formbricks survey engine, a PocketBase store and plain HTML/CSS. Result: a working, tested demo in which a Hot lead finishing the survey got the speed-to-lead text 0.5 seconds later (demo mode, demo data), with 34 automated tests passing.*
 
-Live: not deployed yet · Code: github.com/xschaudhry/hvac-qualifying-survey (MIT, once published) · Demo video: `docs/demo.mp4` (51 sec)
+Live: not deployed yet · Code: github.com/xschaudhry/hvac-qualifying-survey (MIT) · Demo video: `docs/demo.mp4` (51 sec)
 Built on: [Formbricks](https://github.com/formbricks/formbricks) survey engine (MIT) and PocketBase (MIT), credited · TRXmode offer: Booked Jobs System, the survey step ($500 Proof Week build fee, trxmode.com checked 28 Nov 2026; $997/mo listed on 27 Nov)
 
 ![Survey insights](../screenshots/insights-desktop.png)

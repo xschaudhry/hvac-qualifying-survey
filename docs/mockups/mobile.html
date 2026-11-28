@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Survey mockups</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 1640px; height: 860px; background: #eef1f6; font-family: "Segoe UI", Arial, sans-serif; color: #141a26; display: flex; justify-content: center; align-items: center; gap: 36px; }
+.wrap { text-align: center; } .cap { font-size: 14px; font-weight: 600; color: #475066; margin-top: 14px; }
+.phone { width: 360px; height: 740px; background: #fff; border-radius: 38px; border: 10px solid #121826; overflow: hidden; display: flex; flex-direction: column; text-align: left; box-shadow: 0 24px 48px rgba(16,24,40,.18); }
+.bar { height: 28px; display: flex; justify-content: space-between; padding: 6px 22px 0; font-size: 12px; font-weight: 600; }
+.hd { padding: 12px 22px 0; display: flex; align-items: center; justify-content: space-between; }
+.logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14px; } .logo i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg,#ffb547,#ff7a45); display: grid; place-items: center; font-style: normal; font-weight: 800; }
+.step { font-size: 12px; color: #8a93a6; font-weight: 600; }
+.prog { margin: 12px 22px 0; height: 5px; background: #e6eaf2; border-radius: 3px; overflow: hidden; } .prog b { display: block; height: 100%; background: #ff7a45; border-radius: 3px; }
+.bd { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+h1 { font-size: 23px; line-height: 1.2; margin-bottom: 6px; } p { color: #667085; font-size: 13.5px; line-height: 1.45; }
+.opts { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+.opt { border: 1.5px solid #dde2ea; border-radius: 14px; padding: 13px 14px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14.5px; }
+.opt i { width: 36px; height: 36px; border-radius: 10px; background: #f5f7fa; display: grid; place-items: center; font-style: normal; font-size: 18px; }
+.opt small { display: block; font-weight: 400; color: #8a93a6; font-size: 12px; }
+.opt.on { border-color: #121826; background: #121826; color: #fff; } .opt.on i { background: #1f2840; } .opt.on small { color: #9fb0cc; }
+.zip { border: 1.5px solid #121826; border-radius: 14px; padding: 14px; font-size: 26px; font-weight: 700; letter-spacing: 4px; margin-top: 18px; }
+.ok { margin-top: 12px; background: #e7f6ee; color: #12855a; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
+.sp { flex: 1; } .cta { background: #121826; color: #fff; text-align: center; font-weight: 600; border-radius: 14px; padding: 14px; font-size: 15px; }
+.cta.soft { background: #f5f7fa; color: #141a26; } .back { text-align: center; font-size: 13px; color: #8a93a6; margin-top: 10px; }
+.badge { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; margin: 16px 0 16px; }
+.slots { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.slot { border: 1.5px solid #dde2ea; border-radius: 12px; padding: 11px 13px; font-size: 14px; display: flex; justify-content: space-between; font-weight: 600; } .slot span { color: #8a93a6; font-weight: 400; font-size: 12.5px; }
+.slot.on { border-color: #12855a; background: #e7f6ee; }
+.list { font-size: 13.5px; color: #344054; display: flex; flex-direction: column; gap: 8px; margin-top: 16px; } .list div::before { content: "→"; color: #ff7a45; font-weight: 700; margin-right: 8px; }
+</style></head><body>
+<div class="wrap"><div class="phone"><div class="bar"><span>8:12</span><span>●●● ▮</span></div>
+  <div class="hd"><span class="logo"><i>P</i>Peak Comfort HVAC</span><span class="step">1 of 9</span></div>
+  <div class="prog"><b style="width:11%"></b></div>
+  <div class="bd"><h1>What do you need help with?</h1><p>Takes about a minute. Tap one.</p>
+    <div class="opts">
+      <div class="opt on"><i>❄</i><div>AC not cooling<small>Repair</small></div></div>
+      <div class="opt"><i>🔥</i><div>No heat<small>Repair</small></div></div>
+      <div class="opt"><i>🏠</i><div>New system<small>Replace or install</small></div></div>
+      <div class="opt"><i>🔧</i><div>Tune-up or maintenance</div></div>
+      <div class="opt"><i>…</i><div>Something else</div></div>
+    </div><div class="sp"></div><div class="back">Your answers go only to Peak Comfort HVAC</div></div></div>
+  <div class="cap">Question 1: big tiles, tap to continue</div></div>
+
+<div class="wrap"><div class="phone"><div class="bar"><span>8:12</span><span>●●● ▮</span></div>
+  <div class="hd"><span class="logo"><i>P</i>Peak Comfort HVAC</span><span class="step">4 of 9</span></div>
+  <div class="prog"><b style="width:44%"></b></div>
+  <div class="bd"><h1>What's the ZIP code of the home?</h1><p>So we know a tech can get to you.</p>
+    <div class="zip">48202</div>
+    <div class="ok">✓ Great, we serve Detroit 48202</div>
+    <div class="sp"></div><div class="cta">Next</div><div class="back">← Back</div></div></div>
+  <div class="cap">Question 4: service-area check</div></div>
+
+<div class="wrap"><div class="phone"><div class="bar"><span>8:13</span><span>●●● ▮</span></div>
+  <div class="hd"><span class="logo"><i>P</i>Peak Comfort HVAC</span><span class="step">Done</span></div>
+  <div class="prog"><b style="width:100%;background:#12855a"></b></div>
+  <div class="bd"><div class="badge" style="background:#e7f6ee;color:#12855a">✓</div>
+    <h1>Good news, Maria. We can help.</h1><p>Pick a time for a tech to come out and look at your AC. Booking takes 10 seconds.</p>
+    <div class="slots"><div class="slot on">Tomorrow 8–10 am <span>2 left</span></div><div class="slot">Tomorrow 1–3 pm <span>1 left</span></div><div class="slot">Thursday 9–11 am <span>3 left</span></div></div>
+    <div class="sp"></div><div class="cta">Book tomorrow 8–10 am</div><div class="back">We'll also text you to confirm</div></div></div>
+  <div class="cap">Qualified: hands off to booking (project 3)</div></div>
+
+<div class="wrap"><div class="phone"><div class="bar"><span>8:13</span><span>●●● ▮</span></div>
+  <div class="hd"><span class="logo"><i>P</i>Peak Comfort HVAC</span><span class="step">Done</span></div>
+  <div class="prog"><b style="width:100%;background:#8a93a6"></b></div>
+  <div class="bd"><div class="badge" style="background:#f5f7fa;color:#475066">i</div>
+    <h1>Thanks, Sam. We're not the right fit for this one.</h1><p>For a new system in a rented home, your landlord needs to request the work. Here's what we suggest:</p>
+    <div class="list"><div>Share our number with your landlord</div><div>For a repair today, we can still help: call us</div></div>
+    <div class="sp"></div><div class="cta soft">Call (313) 555-0100</div><div class="back">We won't text you about this request</div></div></div>
+  <div class="cap">Not a fit: a polite exit, no spam</div></div>
+</body></html>

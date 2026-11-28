@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Survey insights mockup</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 1440px; height: 900px; font-family: "Segoe UI", Arial, sans-serif; background: #eef1f6; color: #141a26; display: flex; font-size: 13px; }
+.side { width: 220px; background: #121826; color: #c9d1e0; padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+.logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 17px; margin: 0 4px 26px; } .logo i { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg,#ffb547,#ff7a45); display: grid; place-items: center; font-style: normal; color: #121826; font-weight: 800; }
+.nav { padding: 10px 12px; border-radius: 9px; font-size: 14px; display: flex; justify-content: space-between; } .nav.on { background: #1f2840; color: #fff; font-weight: 600; } .nav b { background: #ff7a45; color: #fff; border-radius: 10px; font-size: 11px; padding: 1px 7px; }
+main { flex: 1; padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.head { display: flex; justify-content: space-between; align-items: center; } .head h1 { font-size: 24px; } .head p { color: #667085; margin-top: 2px; }
+.range span { background: #fff; border: 1px solid #dde2ea; border-radius: 8px; padding: 6px 11px; font-size: 12.5px; margin-left: 6px; } .range .on { background: #121826; color: #fff; }
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.k { background: #fff; border-radius: 14px; padding: 14px 16px; } .k small { color: #667085; font-size: 12px; } .k div { font-size: 26px; font-weight: 700; margin: 3px 0 1px; } .k em { font-style: normal; font-size: 12px; color: #12855a; font-weight: 600; } .k em.n { color: #8a93a6; font-weight: 400; }
+.k.hl { background: #121826; color: #fff; } .k.hl small { color: #9fb0cc; } .k.hl em { color: #ffb547; }
+.row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; flex: 1; min-height: 0; }
+.card { background: #fff; border-radius: 14px; padding: 16px 18px; overflow: hidden; }
+.card h2 { font-size: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; } .card h2 small { font-weight: 400; color: #667085; font-size: 12px; }
+.fun { display: flex; flex-direction: column; gap: 7px; }
+.fr { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; font-size: 12.5px; }
+.fr .bar { height: 18px; background: #f0f2f6; border-radius: 5px; overflow: hidden; } .fr .bar b { display: block; height: 100%; background: #121826; border-radius: 5px; }
+.fr .n { text-align: right; font-weight: 600; } .fr .n small { display: block; color: #c2410c; font-weight: 600; font-size: 11px; }
+.fr.drop .bar b { background: #ff7a45; }
+.legend { margin-top: 12px; font-size: 12px; color: #667085; }
+table { width: 100%; border-collapse: collapse; } th { text-align: left; font-size: 10.5px; color: #8a93a6; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px 6px 0; border-bottom: 1px solid #e8ebf1; } td { padding: 8px 8px 8px 0; border-bottom: 1px solid #f0f2f6; } td:nth-child(3), td:nth-child(4) { white-space: nowrap; }
+.who { font-weight: 600; } .who small { display: block; font-weight: 400; color: #8a93a6; font-size: 11px; }
+.score { font-weight: 700; } .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.hot { background: #fdeee6; color: #c2410c; } .warm { background: #fff4dd; color: #9a6200; } .cold { background: #eaf0ff; color: #3056d3; } .nf { background: #eef1f6; color: #475066; } .part { background: #f3eefe; color: #6d28d9; }
+.meter { width: 70px; height: 6px; background: #f0f2f6; border-radius: 3px; display: inline-block; vertical-align: middle; margin-right: 6px; } .meter b { display: block; height: 100%; border-radius: 3px; background: #12855a; }
+</style></head><body>
+<aside class="side"><div class="logo"><i>P</i>Peak Comfort</div>
+  <div class="nav on">Survey insights</div><div class="nav">Responses <b>4</b></div><div class="nav">Questions &amp; scoring</div><div class="nav">Service area</div><div class="nav">Settings</div></aside>
+<main>
+  <div class="head"><div><h1>Survey insights</h1><p>9-question HVAC survey · demo data · Formbricks survey engine</p></div><div class="range"><span>7 days</span><span class="on">30 days</span><span>90 days</span></div></div>
+  <div class="kpis">
+    <div class="k hl"><small>Qualified leads</small><div>41</div><em>sent to booking</em></div>
+    <div class="k"><small>Started</small><div>118</div><em>+22 vs previous 30 days</em></div>
+    <div class="k"><small>Completed</small><div>74%</div><em class="n">87 of 118</em></div>
+    <div class="k"><small>Not a fit</small><div>19</div><em class="n">renters 11 · out of area 8</em></div>
+    <div class="k"><small>Median time</small><div>58 s</div><em class="n">to finish 9 questions</em></div>
+  </div>
+  <div class="row">
+    <div class="card"><h2>Where people drop off <small>answered each question</small></h2>
+      <div class="fun">
+        <div class="fr"><span>1 · What you need</span><div class="bar"><b style="width:100%"></b></div><span class="n">118</span></div>
+        <div class="fr"><span>2 · How urgent</span><div class="bar"><b style="width:96%"></b></div><span class="n">113</span></div>
+        <div class="fr"><span>3 · Own or rent</span><div class="bar"><b style="width:93%"></b></div><span class="n">110</span></div>
+        <div class="fr"><span>4 · ZIP code</span><div class="bar"><b style="width:88%"></b></div><span class="n">104</span></div>
+        <div class="fr"><span>5 · Type of home</span><div class="bar"><b style="width:86%"></b></div><span class="n">101</span></div>
+        <div class="fr"><span>6 · System age</span><div class="bar"><b style="width:84%"></b></div><span class="n">99</span></div>
+        <div class="fr"><span>7 · Fuel type</span><div class="bar"><b style="width:82%"></b></div><span class="n">97</span></div>
+        <div class="fr"><span>8 · Budget</span><div class="bar"><b style="width:80%"></b></div><span class="n">94</span></div>
+        <div class="fr drop"><span>9 · Contact details</span><div class="bar"><b style="width:74%"></b></div><span class="n">87<small>−7 here</small></span></div>
+      </div>
+      <p class="legend">Biggest drop: asking for contact details. Not-a-fit answers end the survey early and aren't counted as drop-offs.</p></div>
+    <div class="card"><h2>Latest responses <small>score 0–100</small></h2>
+      <table><tr><th>Lead</th><th>Needs</th><th>Score</th><th>Result</th><th>Next</th></tr>
+        <tr><td class="who">Maria Rodriguez<small>48202 · owns · 15+ yrs</small></td><td>AC not cooling · today</td><td><span class="meter"><b style="width:88%"></b></span><span class="score">88</span></td><td><span class="pill hot">Hot</span></td><td>Booked tomorrow 8–10</td></tr>
+        <tr><td class="who">James Turner<small>48207 · owns · 10–15 yrs</small></td><td>New system · this week</td><td><span class="meter"><b style="width:72%"></b></span><span class="score">72</span></td><td><span class="pill hot">Hot</span></td><td>Sent to booking</td></tr>
+        <tr><td class="who">Aisha Khan<small>48201 · owns · 5–10 yrs</small></td><td>Tune-up · planning</td><td><span class="meter"><b style="width:46%;background:#ffb547"></b></span><span class="score">46</span></td><td><span class="pill warm">Warm</span></td><td>Speed-to-lead text</td></tr>
+        <tr><td class="who">Sam Okafor<small>48206 · rents</small></td><td>New system</td><td>–</td><td><span class="pill nf">Not a fit · renter</span></td><td>Polite exit</td></tr>
+        <tr><td class="who">Tom Hughes<small>49503 · owns</small></td><td>No heat · today</td><td>–</td><td><span class="pill nf">Out of area</span></td><td>Referral message</td></tr>
+        <tr><td class="who">Grace Lee<small>48203 · owns</small></td><td>Furnace · this week</td><td>–</td><td><span class="pill part">Stopped at Q9</span></td><td>No contact given</td></tr>
+      </table></div>
+  </div>
+</main></body></html>

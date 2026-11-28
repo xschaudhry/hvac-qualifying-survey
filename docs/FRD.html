@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FRD 02: 9-question HVAC qualifying survey</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2230; font-size: 10pt; line-height: 1.45; margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid #1b2230; padding-bottom: 6px; }
+  .brand { font-weight: 700; letter-spacing: .08em; font-size: 9pt; text-transform: uppercase; } .meta { font-size: 8.5pt; color: #5b6475; }
+  .kicker { font-size: 9pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5b6475; margin-top: 12px; }
+  h1 { font-size: 21pt; margin: 4px 0 2px; line-height: 1.15; } .sub { color: #5b6475; font-size: 10.5pt; margin: 0 0 10px; }
+  h2 { font-size: 12pt; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d7dbe3; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 10px 0 4px; break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4px 0 6px; }
+  th, td { text-align: left; padding: 5px 7px; border-bottom: 1px solid #e4e7ed; vertical-align: top; }
+  th { background: #f3f5f8; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: #5b6475; } tr { break-inside: avoid; }
+  td.id { white-space: nowrap; font-weight: 600; width: 52px; }
+  .must { color: #1d6b43; font-weight: 600; } .should { color: #8a5a12; font-weight: 600; } .could { color: #5b6475; font-weight: 600; }
+  .info td { border: none; padding: 2px 8px 2px 0; } .info td:first-child { color: #5b6475; width: 120px; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0; }
+  .step { border: 1px solid #d7dbe3; border-radius: 6px; padding: 7px 8px; font-size: 8.8pt; } .step b { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6475; }
+  .split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; break-inside: avoid; } .flowblock { break-inside: avoid; }
+  .good { border-left: 4px solid #2f8f5b; } .warn2 { border-left: 4px solid #b7791f; } .bad { border-left: 4px solid #c0522d; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } ul { margin: 3px 0; padding-left: 17px; } li { margin: 2px 0; }
+  .note { background: #fbf3e8; border: 1px solid #efd9b8; border-radius: 6px; padding: 8px 10px; margin: 8px 0; break-inside: avoid; }
+  .ok { background: #eef6f1; border: 1px solid #cfe5d8; border-radius: 6px; padding: 8px 10px; }
+  .grey { background: #f3f5f8; border: 1px solid #d7dbe3; border-radius: 6px; padding: 8px 10px; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f3f5f8; padding: 0 3px; border-radius: 3px; }
+  .sign td { height: 34px; } .foot { margin-top: 14px; font-size: 8pt; color: #5b6475; border-top: 1px solid #d7dbe3; padding-top: 6px; }
+  .avoid { break-inside: avoid; } .shot { width: 100%; border: 1px solid #d7dbe3; border-radius: 8px; } .cap { font-size: 8.5pt; color: #5b6475; margin: 3px 0 10px; }
+  .q td:nth-child(3) { font-size: 8.6pt; color: #475066; }
+</style>
+</head>
+<body>
+  <div class="top"><div class="brand">TRXmode AI Systems · Portfolio</div><div class="meta">Functional Requirements Document · Project 02 of 10</div></div>
+  <div class="kicker">FRD-02 · v0.1 draft</div>
+  <h1>9-question HVAC qualifying survey</h1>
+  <p class="sub">Every lead from an ad answers nine quick, tap-to-answer questions. Renters asking for a new system and homes outside the service area get a polite exit. Everyone else gets a lead score and goes straight to booking, and the owner sees where people drop off.</p>
+
+  <table class="info">
+    <tr><td>Document status</td><td><b>Draft, waiting for owner approval</b>. Building starts after sign-off.</td></tr>
+    <tr><td>Date</td><td>28 November 2026</td></tr>
+    <tr><td>Owner</td><td>TRXmode AI Systems (Wolfpack Ventures LLC)</td></tr>
+    <tr><td>Offer it proves</td><td><b>Booked Jobs System</b>, the survey step ("filter every lead through a 9-question survey"). $500 Proof Week build fee confirmed on trxmode.com on 28 Nov 2026; $997/mo and $1,297/mo with AI Front Desk as listed on 27 Nov</td></tr>
+    <tr><td>Built on</td><td><b>Formbricks</b> survey engine <code>@formbricks/surveys</code> (MIT), credited. See decision D-1 for why not the full Formbricks app</td></tr>
+    <tr><td>Fits with</td><td>Project 01 (speed-to-lead: qualified leads get the under-60-second text) and project 03 (booking page)</td></tr>
+    <tr><td>Demo client</td><td>"Peak Comfort HVAC" (fictional). All data is demo data.</td></tr>
+  </table>
+
+  <h2>1. Purpose and goal</h2>
+  <p><b>Problem.</b> Facebook and Google ads for HVAC bring in plenty of leads, but many can't become jobs: renters who can't approve a new system, homes outside the service area, people just browsing. Calling every one of them wastes the office's time, and the good leads wait in the same queue as the poor ones.</p>
+  <p><b>Goal.</b> A working demo that (1) asks nine quick questions with branching, (2) politely exits renters asking for a new system and out-of-area homes, (3) scores every other lead 0–100 so the hottest are called first, (4) sends qualified leads straight to booking and to the speed-to-lead system, and (5) shows the owner completion, drop-off per question and lead quality.</p>
+
+  <h2>2. Users and roles</h2>
+  <table>
+    <tr><th>Role</th><th>Who</th><th>What they do</th></tr>
+    <tr><td><b>Homeowner</b></td><td>Lead from an ad or the website</td><td>Answers the survey on a phone (about a minute), then books or gets a polite exit. No login.</td></tr>
+    <tr><td><b>Owner / Office</b></td><td>Business owner</td><td>Sees insights and responses, sorts by score, edits the service area, scoring and wording.</td></tr>
+    <tr><td><b>Survey engine</b></td><td>Formbricks <code>@formbricks/surveys</code></td><td>Renders the questions, progress and branching logic, and reports each answer.</td></tr>
+    <tr><td><b>Response store</b></td><td>PocketBase (as in projects 09 and 01)</td><td>Saves answers as they come in, applies the service-area and not-a-fit rules, scores, routes and hands off to project 01.</td></tr>
+  </table>
+
+  <div class="flowblock">
+  <h2>3. User flow</h2>
+  <div class="flow">
+    <div class="step"><b>1 · Ad click</b>Lead opens the survey link from an ad, the website or a text.</div>
+    <div class="step"><b>2 · Questions</b>One question per screen, tap to answer, progress bar.</div>
+    <div class="step"><b>3 · Branching</b>Question 8 depends on question 1; not-a-fit answers end the survey early.</div>
+    <div class="step"><b>4 · Score</b>The server scores the answers (0–100) and sets the tier: Hot, Warm or Cold.</div>
+    <div class="step"><b>5 · Route</b>A result screen matching the outcome; the lead is handed to the next system.</div>
+  </div>
+  <div class="split">
+    <div class="step good"><b>Qualified (Hot or Warm)</b>"Good news, we can help" → booking page. Hand-off to project 01, so the under-60-second text goes out.</div>
+    <div class="step warn2"><b>Qualified but Cold</b>"Thanks, we'll be in touch" → no booking push. Handed to project 01's nurture sequence.</div>
+    <div class="step bad"><b>Not a fit</b>Renter asking for a new system, or outside the service area: a polite, useful exit. No texts.</div>
+  </div>
+  </div>
+
+  <h2>4. The nine questions</h2>
+  <table class="q">
+    <tr><th style="width:6%">#</th><th style="width:34%">Question</th><th>Answers and logic</th></tr>
+    <tr><td>1</td><td>What do you need help with?</td><td>AC not cooling · No heat · New system · Tune-up or maintenance · Something else</td></tr>
+    <tr><td>2</td><td>How soon do you need it?</td><td>Today · This week · This month · Just planning</td></tr>
+    <tr><td>3</td><td>Do you own or rent the home?</td><td>Own · Rent · Buying it now. <b>Rent + New system → not a fit</b> (BR-02); rent + repair continues, flagged "landlord approval".</td></tr>
+    <tr><td>4</td><td>What's the ZIP code of the home?</td><td>5 digits, checked against the service area as they type. <b>Outside the area → not a fit</b> (BR-03).</td></tr>
+    <tr><td>5</td><td>What type of home is it?</td><td>Single-family · Townhouse · Condo or apartment · Mobile home</td></tr>
+    <tr><td>6</td><td>How old is the system?</td><td>Under 5 years · 5–10 · 10–15 · Over 15 · Not sure</td></tr>
+    <tr><td>7</td><td>What kind of system is it?</td><td>Gas furnace + AC · Heat pump · Electric · Boiler · Not sure</td></tr>
+    <tr><td>8</td><td><i>New system:</i> What budget range are you thinking?<br><i>Repair or tune-up:</i> What's it doing?</td><td><i>New:</i> Under $6k · $6–10k · $10–15k · Over $15k · Not sure yet<br><i>Repair:</i> Not turning on · Running but not cooling/heating · Strange noise or smell · Leaking · Other</td></tr>
+    <tr><td>9</td><td>Where should we send your time options?</td><td>Name, mobile, email (optional), SMS consent checkbox (same wording as project 01)</td></tr>
+  </table>
+
+  <h2>5. Functional requirements</h2>
+  <p style="margin:0 0 4px;font-size:9pt;color:#5b6475">Priority: <span class="must">Must</span> = needed for the demo · <span class="should">Should</span> = planned · <span class="could">Could</span> = only if time allows.</p>
+  <table>
+    <tr><th>ID</th><th>Requirement</th><th style="width:58px">Priority</th></tr>
+    <tr><td class="id">FR-01</td><td>The survey is defined once, as a Formbricks survey definition (JSON) in the repo: 9 questions, answer options, logic jumps and endings.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-02</td><td>The survey page renders it with the Formbricks engine: one question per screen, tap to answer, a progress bar and back. It works on a phone with no login.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-03</td><td>Branching: question 8 differs for "New system" and the repair/tune-up answers. Not-a-fit answers (BR-02, BR-03) end the survey early on the right ending.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-04</td><td>Every answer is saved as it's given (a partial response, tied to a random response id), so drop-off per question can be measured.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-05</td><td>The ZIP is checked against the service-area list on the server; the page shows "we serve your area" or the not-a-fit ending.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-06</td><td>On completion the <b>server</b> calculates the lead score (0–100) and tier from the stored answers. Scores from the browser are never trusted.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-07</td><td>The result screen matches the outcome: Hot or Warm → "Good news, we can help" + booking button; Cold → "Thanks, we'll be in touch"; Not a fit → a polite reason and the business phone.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-08</td><td>Qualified leads with contact details are handed to project 01's intake webhook (source "survey", with the score and answers), so the speed-to-lead text goes out. On by default, switchable in settings.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-09</td><td>The booking button goes to a configurable booking URL, with the lead's response id. A placeholder page until project 03 is built.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-10</td><td>Survey insights (owner): started, completed %, qualified, not a fit (by reason), median time to finish, and a drop-off bar for each question, for 7, 30 or 90 days.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-11</td><td>Responses list (owner): name, needs, score bar, tier pill, outcome, and next step; click for every answer and the score breakdown; filter by tier.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-12</td><td>Service area: the owner edits the list of ZIP codes (with an area name each).</td><td class="should">Should</td></tr>
+    <tr><td class="id">FR-13</td><td>Scoring: the owner can adjust the points per answer and the tier cut-offs; changes apply to new responses.</td><td class="should">Should</td></tr>
+    <tr><td class="id">FR-14</td><td>Settings: business name and phone, booking URL, project 01 hand-off on/off and its URL, result screen wording.</td><td class="should">Should</td></tr>
+    <tr><td class="id">FR-15</td><td>A seed script loads about 120 demo responses (completed, partial and not-a-fit), so insights have data on first run.</td><td class="must">Must</td></tr>
+    <tr><td class="id">FR-16</td><td>CSV export of responses.</td><td class="could">Could</td></tr>
+  </table>
+
+  <h2>6. Business rules</h2>
+  <table>
+    <tr><th>ID</th><th>Rule</th></tr>
+    <tr><td class="id">BR-01</td><td>Scoring (defaults, editable): urgency today 30 · this week 20 · this month 10 · planning 0; owner 20 · buying 15 · renter 5; system over 15 years 20 · 10–15 15 · 5–10 8 · under 5 3 · not sure 8; need: new system 20 · no heat or AC not cooling 15 · tune-up 5 · other 5; question 8: budget over $15k 10 · $10–15k 8 · $6–10k 6 · under $6k 2 · not sure 4, or symptom "not turning on" 10 · "not cooling/heating" 8 · leak 8 · noise 6 · other 4. Capped at 100.</td></tr>
+    <tr><td class="id">BR-02</td><td>Renter + New system = not a fit: the landlord has to request it. Renters asking for a repair or tune-up continue, flagged "landlord approval may be needed".</td></tr>
+    <tr><td class="id">BR-03</td><td>A ZIP outside the service area = not a fit, with the business phone in case they want a referral.</td></tr>
+    <tr><td class="id">BR-04</td><td>Tiers: Hot 70+ · Warm 40–69 · Cold under 40. Only Hot and Warm see the booking button.</td></tr>
+    <tr><td class="id">BR-05</td><td>Not-a-fit and Cold leads never get a booking push; not-a-fit leads are never texted. Texting follows project 01's consent and STOP rules.</td></tr>
+    <tr><td class="id">BR-06</td><td>One response per survey session (random id). The same phone within 24 h counts as a repeat, merged by project 01.</td></tr>
+    <tr><td class="id">BR-07</td><td>The homeowner never sees their score or tier, only the matching result screen.</td></tr>
+  </table>
+  <div class="note"><b>Fair-housing and fairness note.</b> The filters use only what a contractor needs to quote (who can authorise the work, and whether a tech can reach the home). No questions about the people living there. The renter rule applies only to a new system, the one job a landlord must approve; renters still get help with repairs.</div>
+
+  <h2>7. Screens and mockups</h2>
+  <p style="margin:0 0 6px">These are original designs using demo data, in the same visual system as projects 09 and 01. Layout patterns were studied from Dribbble shots (references below), and nothing was copied.</p>
+  <div class="avoid"><img class="shot" src="mockups/mobile.png"><p class="cap">S1 question with big tiles and progress (FR-02) · S1 ZIP with live service-area check (FR-05) · S2 qualified result handing off to booking (FR-07, FR-09) · S3 polite not-a-fit exit (BR-02).</p></div>
+  <div class="avoid"><img class="shot" src="mockups/insights.png"><p class="cap">S4 Survey insights for the owner: KPIs, drop-off per question, latest responses with score and outcome (FR-10, FR-11).</p></div>
+  <div class="grey avoid"><b>Dribbble references</b> (layout patterns only, 28 Nov 2026):
+    <ul style="font-size:8.6pt"><li>Multistep Quiz: dribbble.com/shots/21750270</li><li>Survey App: dribbble.com/shots/27787058</li><li>Survey Analytics Dashboard, Mobile App: dribbble.com/shots/27597261</li><li>Lead management CRM dashboards credited in FRD-01 (shared visual system)</li></ul></div>
+
+  <h2>8. Data</h2>
+  <table>
+    <tr><th style="width:18%">Record</th><th>Main fields</th></tr>
+    <tr><td><code>responses</code></td><td>response id (random), started_at, finished_at, last_question, answers (JSON), zip, area, outcome (in_progress / qualified / cold / not_fit_renter / not_fit_area / abandoned), score, tier, score_breakdown, name, phone, email, sms_consent, handed_off_at, handoff_status, source (ad / website / text)</td></tr>
+    <tr><td><code>service_area</code></td><td>zip, area name, active</td></tr>
+    <tr><td><code>scoring</code></td><td>question, answer, points (seeded with BR-01), tier cut-offs</td></tr>
+    <tr><td><code>settings</code></td><td>business name and phone, booking URL, hand-off on/off and URL, result screen wording</td></tr>
+  </table>
+
+  <h2>9. Non-functional requirements</h2>
+  <div class="cols">
+    <ul><li><b>Fast on a phone:</b> first question visible in under 2 s on 4G; tap-to-next feels instant</li>
+        <li><b>Mobile first:</b> works at 360 px; big tap targets; no zoom on inputs</li>
+        <li><b>Trust:</b> scoring and rules on the server only</li></ul>
+    <ul><li><b>Privacy:</b> owner pages need a login; the public answer route takes only a random response id; rate limited</li>
+        <li><b>Licences:</b> only MIT Formbricks packages are used, credited; no AGPL code is copied</li>
+        <li><b>Portability:</b> one script starts it on Windows, like projects 09 and 01</li></ul>
+  </div>
+
+  <h2 style="break-before: page">10. Acceptance criteria</h2>
+  <table>
+    <tr><th>ID</th><th>Given / When / Then</th><th style="width:62px">Covers</th></tr>
+    <tr><td class="id">AC-01</td><td>A homeowner who owns, is in the area and needs an AC repair today completes all 9 questions on a phone, sees "Good news, we can help" and the booking button, and the response is stored as qualified with a server-calculated Hot score.</td><td>FR-02, 06, 07</td></tr>
+    <tr><td class="id">AC-02</td><td>Choosing "New system" shows the budget question 8; choosing a repair shows the symptom question 8.</td><td>FR-03</td></tr>
+    <tr><td class="id">AC-03</td><td>A renter asking for a new system gets the not-a-fit screen straight after question 3, and nothing is handed off or texted.</td><td>BR-02, BR-05</td></tr>
+    <tr><td class="id">AC-04</td><td>A ZIP outside the service area gets the not-a-fit screen after question 4.</td><td>FR-05, BR-03</td></tr>
+    <tr><td class="id">AC-05</td><td>Someone who stops at question 6 appears as a partial response, and the drop-off bars count it at question 6.</td><td>FR-04, FR-10</td></tr>
+    <tr><td class="id">AC-06</td><td>A changed score sent from the browser is ignored; the stored score equals the server's calculation.</td><td>FR-06</td></tr>
+    <tr><td class="id">AC-07</td><td>A qualified response with consent is handed to project 01's intake and gets its instant text; a Cold one goes to nurture without a booking push.</td><td>FR-08, BR-04</td></tr>
+    <tr><td class="id">AC-08</td><td>With seed data, the insights numbers (started, completed %, qualified, not-a-fit by reason, drop-off per question) match a hand count, and every page works at 360 px.</td><td>FR-10, FR-15</td></tr>
+  </table>
+
+  <h2>11. Scope</h2>
+  <div class="cols">
+    <div class="ok"><b>In scope</b><ul><li>All Must items, plus the Should items if time allows</li><li>Formbricks survey engine with our survey definition, server scoring, routing</li><li>Hand-off to project 01, booking placeholder, insights, tests, README, case study</li></ul></div>
+    <div class="note" style="margin:0"><b>Out of scope</b><ul><li>A drag-and-drop survey builder (Formbricks' own app does that)</li><li>The real booking calendar (project 03)</li><li>Running ads; real Meta or Google accounts</li><li>Several surveys or businesses</li></ul></div>
+  </div>
+
+  <h2>12. Milestones</h2>
+  <table>
+    <tr><th style="width:24%">Milestone</th><th>Delivers</th><th style="width:28%">Done when</th></tr>
+    <tr><td><b>M1 Setup + engine check</b></td><td>Response store running; the Formbricks engine renders a 2-question test survey with one logic jump in a plain page, and reports each answer</td><td>Works in a day, or switch to the fallback (D-1) and tell the owner</td></tr>
+    <tr><td><b>M2 Survey + rules</b></td><td>The 9-question definition, branching, partial saves, service-area check, server scoring, endings, seed</td><td>AC-01 to AC-06 pass</td></tr>
+    <tr><td><b>M3 Routing + hand-off</b></td><td>Result screens, booking placeholder, hand-off to project 01</td><td>AC-07 passes with project 01 running</td></tr>
+    <tr><td><b>M4 Owner pages</b></td><td>Insights, responses, service area, scoring, settings</td><td>AC-08 passes; desktop + phone screenshots</td></tr>
+    <tr><td><b>M5 Quality + publish</b></td><td>Tests, review, README, video, case study, portfolio, CV, LinkedIn</td><td>Checklist stages 3 to 7 ticked</td></tr>
+  </table>
+
+  <h2>13. Decisions needed</h2>
+  <table>
+    <tr><th>ID</th><th>Decision</th><th style="width:36%">Proposed default</th></tr>
+    <tr><td class="id">D-1</td><td>How to use Formbricks. <b>A:</b> embed its MIT survey engine (<code>@formbricks/surveys</code>, 4 MB from npm) in our page, with our own response store. <b>B:</b> run the full Formbricks app (builder, analytics) via Docker, which needs Docker Desktop and WSL installed (neither is on this PC, several GB) and is AGPL. <b>C:</b> our own survey engine, no Formbricks.</td><td><b>A.</b> Real Formbricks rendering and logic, no Docker, no AGPL. The engine has no README, so M1 proves it works first; if it doesn't, fall back to <b>C</b> (keeping the Formbricks survey format) and tell you.</td></tr>
+    <tr><td class="id">D-2</td><td>Hand qualified leads to project 01 for the under-60-second text?</td><td><b>Yes</b>, on by default, switchable</td></tr>
+    <tr><td class="id">D-3</td><td>Booking: a placeholder page now, the real calendar in project 03</td><td><b>Placeholder now</b></td></tr>
+    <tr><td class="id">D-4</td><td>Scoring points and tier cut-offs (BR-01, BR-04)</td><td><b>As listed</b>, editable</td></tr>
+    <tr><td class="id">D-5</td><td>Demo service area</td><td><b>Detroit ZIPs 48201–48209</b> plus a few suburbs, editable</td></tr>
+  </table>
+  <p style="font-size:9pt">Downloads at M1, with your OK at that point: <code>@formbricks/surveys</code> from npm (about 4 MB, MIT). PocketBase is reused from projects 09 and 01, already verified.</p>
+
+  <h2>14. Sign-off</h2>
+  <table class="sign avoid"><tr><th style="width:30%">Role</th><th>Name</th><th style="width:22%">Date</th><th style="width:22%">Approved</th></tr><tr><td>Owner, TRXmode</td><td></td><td></td><td>☐ Yes&nbsp;&nbsp;☐ Changes</td></tr></table>
+  <div class="foot">Demo data only: "Peak Comfort HVAC" is fictional. Any results in the case study will be real or labelled as demo data. Nothing is pushed, deployed or posted without the owner's approval.</div>
+</body>
+</html>

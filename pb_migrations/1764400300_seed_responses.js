@@ -93,7 +93,8 @@ migrate((app) => {
       data.answered_count = 9; data.last_question = "q9_contact";
       data.finished_at = new Date(started + dur * 1000).toISOString();
       data.duration_s = dur;
-      data.handoff_status = "off";
+      data.handoff_status = "sent"; data.handoff_attempts = 1;
+      data.handed_off_at = new Date(started + (dur + 1) * 1000).toISOString();
     }
     rec.load(data);
     app.save(rec);

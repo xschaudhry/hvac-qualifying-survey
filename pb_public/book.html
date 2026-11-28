@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Pick a time · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="survey.css">
+<style>
+  .demo { margin-top: 14px; background: #fff4dd; color: #9a6200; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; }
+  .slots { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+  .slot { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; border: 1.5px solid var(--line); border-radius: 14px;
+          padding: 15px 14px; font-size: 15px; font-weight: 600; background: #fff; color: var(--ink); }
+  .slot span { color: var(--faint); font-weight: 400; font-size: 12.5px; }
+  .slot[aria-pressed="true"] { border-color: var(--good); background: var(--good-bg); }
+  .slot:focus-visible { outline: 3px solid #3056d3; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="hd"><span class="brand"><i>P</i><span class="biz">Peak Comfort HVAC</span></span><span class="step">Booking</span></div>
+  <div class="prog done"><b style="width:100%"></b></div>
+
+  <section id="pick">
+    <h1 id="head">Pick a time</h1>
+    <p class="lead" id="sub">A tech comes out, takes a look and tells you the options before any work starts.</p>
+    <div class="slots" id="slots" role="group" aria-label="Available times"></div>
+    <p class="demo"><b>Demo page.</b> These times are examples. The real calendar with live availability is portfolio project 3.</p>
+    <div class="grow"></div>
+    <div class="dock"><button class="cta" id="book" disabled>Pick a time above</button><p class="fine" id="phone"></p></div>
+  </section>
+
+  <section id="done" hidden>
+    <div class="badge good">✓</div>
+    <h1 id="dhead">You're booked in (demo)</h1>
+    <p class="lead" id="dtext"></p>
+    <p class="demo">Nothing was actually booked: this is the placeholder until project 3 adds the real calendar and reminders.</p>
+    <div class="grow"></div>
+  </section>
+  <p class="fine foot">Your details go only to <span class="biz">Peak Comfort HVAC</span>.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const token = new URLSearchParams(location.search).get("r") || "";
+  const day = (offset) => {
+    const d = new Date(); d.setDate(d.getDate() + offset);
+    let shifted = false;
+    if (d.getDay() === 0) { d.setDate(d.getDate() + 1); shifted = true; } // no Sundays
+    return offset === 1 && !shifted ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "long" });
+  };
+  const SLOTS = [[day(1), "8–10 am", "2 left"], [day(1), "1–3 pm", "1 left"], [day(3), "9–11 am", "3 left"]];
+  let chosen = null;
+
+  for (const [d, t, left] of SLOTS) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "slot"; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = "<b></b><span></span>";
+    b.firstChild.textContent = d + " " + t; b.lastChild.textContent = left;
+    b.addEventListener("click", () => {
+      for (const x of document.querySelectorAll(".slot")) x.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-pressed", "true");
+      chosen = (d === "Tomorrow" ? "tomorrow" : d) + " " + t;
+      $("book").disabled = false; $("book").textContent = "Book " + chosen;
+    });
+    $("slots").appendChild(b);
+  }
+
+  let info = { first_name: "", need: "", business_phone: "" };
+  fetch("/api/survey/booking/" + encodeURIComponent(token)).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (!j) return;
+    info = j;
+    for (const el of document.querySelectorAll(".biz")) el.textContent = j.business_name;
+    $("head").textContent = "Pick a time, " + j.first_name;
+    if (j.business_phone) $("phone").textContent = "Rather talk? Call " + j.business_phone;
+  }).catch(() => {});
+
+  $("book").addEventListener("click", () => {
+    if (!chosen) return;
+    $("pick").hidden = true; $("done").hidden = false;
+    const ABOUT = { "AC not cooling": "your AC", "No heat": "your heating", "New system": "a new system",
+      "Tune-up or maintenance": "a tune-up", "Something else": "your heating or cooling" };
+    $("dtext").textContent = "We'd see you " + chosen + (ABOUT[info.need] ? " about " + ABOUT[info.need] : "") + ". You'd get a text the day before.";
+    window.__booked = chosen;
+  });
+})();
+</script>
+</body>
+</html>

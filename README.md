@@ -1,6 +1,6 @@
 # 9-question HVAC qualifying survey
 
-TRXmode portfolio project 02 (work in progress, milestone 2 of 5). Leads from ads answer nine quick questions; renters asking for a new system and homes outside the service area get a polite exit; everyone else is scored 0–100 and sent to booking.
+TRXmode portfolio project 02 (work in progress, milestone 3 of 5). Leads from ads answer nine quick questions; renters asking for a new system and homes outside the service area get a polite exit; everyone else is scored 0–100 and sent to booking.
 
 Demo client "Peak Comfort HVAC" is fictional. All data is demo data.
 
@@ -13,9 +13,10 @@ Demo client "Peak Comfort HVAC" is fictional. All data is demo data.
 
 ## Run (Windows)
 ```powershell
+copy .env.example .env         # once, then set HANDOFF_SECRET
 .\scripts\get-pocketbase.ps1   # once
 .\scripts\run-pb.ps1           # survey: http://127.0.0.1:8100/  (add ?src=ad, website or text)
-npm test                       # 10 unit + 10 end-to-end tests (throwaway server on port 8102)
+npm test                       # 10 unit + 15 end-to-end tests (throwaway server on port 8102)
 ```
 
 ## How it works
@@ -23,5 +24,7 @@ npm test                       # 10 unit + 10 end-to-end tests (throwaway server
 - `pb_public/survey.js`: renders questions 1 to 8 with the engine, saves each answer as it's given, shows question 9 (contact details) and the endings.
 - `pb_hooks/lib/rules.js`: validation, not-a-fit stops and scoring (pure functions, unit tested).
 - `pb_hooks/lib/survey.js`: the public API. The server alone decides stops, score and outcome.
+- `pb_hooks/lib/handoff.js`: hands Hot/Warm leads to [project 01](https://github.com/xschaudhry/speed-to-lead-nurture) for the instant text and Cold ones for follow-ups only (`HANDOFF_SECRET` in `.env`, same value as project 01's `WEBHOOK_SECRET`). Failures are retried every 2 minutes.
+- `pb_public/book.html`: booking placeholder with demo times until project 03 adds the real calendar.
 
 Licence: MIT.

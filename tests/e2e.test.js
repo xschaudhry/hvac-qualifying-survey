@@ -9,6 +9,17 @@ const ROOT = path.join(__dirname, "..");
 const WIN = process.platform === "win32";
 const PB_BIN = path.join(ROOT, "bin", WIN ? "pocketbase.exe" : "pocketbase");
 const PORT = 8102, PB = `http://127.0.0.1:${PORT}`;
+const STUB_PORT = 8103;
+const SECRET = crypto.randomBytes(24).toString("hex");
+const http = require("node:http");
+// Stands in for project 01's survey webhook: records what it gets; answers with stubStatus.
+const received = [];
+let stubStatus = 200;
+const stub = http.createServer((req, res) => {
+  let data = "";
+  req.on("data", (c) => (data += c));
+  req.on("end", () => { received.push({ secret: req.headers["x-webhook-secret"], body: JSON.parse(data || "{}") }); res.writeHead(stubStatus); res.end("{}"); });
+});
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let proc, tmp, token;
@@ -33,16 +44,26 @@ test.before(async () => {
   const pw = crypto.randomBytes(18).toString("base64url");
   execFileSync(PB_BIN, ["migrate", "up", ...dirs], { stdio: "ignore" });
   execFileSync(PB_BIN, ["superuser", "upsert", "e2e@example.test", pw, ...dirs], { stdio: "ignore" });
-  proc = spawn(PB_BIN, ["serve", ...dirs, "--publicDir", path.join(ROOT, "pb_public"), "--http", `127.0.0.1:${PORT}`], { stdio: "ignore" });
+  await new Promise((r) => stub.listen(STUB_PORT, "127.0.0.1", r));
+  proc = spawn(PB_BIN, ["serve", ...dirs, "--publicDir", path.join(ROOT, "pb_public"), "--http", `127.0.0.1:${PORT}`],
+    { stdio: "ignore", env: { ...process.env, HANDOFF_SECRET: SECRET } });
   for (let i = 0; i < 60; i++) {
     try { const r = await call("POST", "/api/collections/_superusers/auth-with-password", { identity: "e2e@example.test", password: pw }); if (r.status === 200) { token = r.body.token; break; } } catch (_) {}
     await sleep(250);
   }
   assert.ok(token, "survey store did not start");
+  const st = (await adm("GET", "/api/collections/settings/records")).body.items[0];
+  await adm("PATCH", `/api/collections/settings/records/${st.id}`, { handoff_url: `http://127.0.0.1:${STUB_PORT}/webhook/lead/survey` });
+  // The migration turns PocketBase's rate limiter on (checked here). The tests fire hundreds of requests from one
+  // address in a few seconds, so it's switched off on this throwaway server only.
+  const rl = (await adm("GET", "/api/settings")).body.rateLimits;
+  assert.ok(rl.enabled && rl.rules.some((r) => r.label === "/api/survey/" && r.maxRequests === 300), "rate limits set by the migration");
+  await adm("PATCH", "/api/settings", { rateLimits: { enabled: false, rules: rl.rules } });
 });
 
 test.after(() => {
   try { if (WIN) execFileSync("taskkill", ["/pid", String(proc.pid), "/T", "/F"], { stdio: "ignore" }); else proc.kill(); } catch (_) {}
+  stub.close();
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {}
 });
 
@@ -153,4 +174,79 @@ test("FR-13: the owner's scoring changes apply to new responses", async () => {
   await call("POST", "/api/survey/contact", { token: t, name: "Nora Fischer", phone: "3135550175" });
   assert.equal((await byToken(t)).score, 65);
   await adm("PATCH", `/api/collections/scoring/records/${rows[0].id}`, { points: 30 });
+});
+
+// ---- M3: routing and hand-off (FR-08, FR-09, AC-07) ----
+async function complete(pairs, name, phone, extra) {
+  const t = await start();
+  await answerAll(t, pairs);
+  const c = await call("POST", "/api/survey/contact", Object.assign({ token: t, name, phone, sms_consent: true }, extra || {}));
+  return { t, c };
+}
+const COLD = [["q1_need", "Tune-up or maintenance"], ["q2_urgency", "Just planning"], ["q3_ownership", "Rent"], ["q4_zip", "48201"],
+  ["q5_home", "Condo or apartment"], ["q6_age", "Under 5 years"], ["q7_system", "Electric"], ["q8_symptom", "Other"]];
+
+test("AC-07: a qualified lead is handed to project 01 for the instant text; a Cold one for follow-ups only", async () => {
+  received.length = 0;
+  const hot = await complete(REPAIR, "Grace Lee", "3135550176");
+  assert.equal(received.length, 1);
+  const h = received[0];
+  assert.equal(h.secret, SECRET);
+  assert.equal(h.body.source, "survey"); assert.equal(h.body.route, "instant");
+  assert.equal(h.body.phone, "+13135550176"); assert.equal(h.body.service, "AC repair"); assert.equal(h.body.sms_consent, true);
+  assert.match(h.body.note, /score 95 \(Hot\)/);
+  const rec = await byToken(hot.t);
+  assert.equal(h.body.external_ref, "survey:" + rec.id);
+  assert.equal(rec.handoff_status, "sent"); assert.ok(rec.handed_off_at); assert.equal(rec.handoff_attempts, 1);
+
+  const cold = await complete(COLD, "Sam Okafor", "3135550177");
+  assert.equal(cold.c.body.result.outcome, "cold");
+  assert.equal(cold.c.body.result.booking_url, undefined, "BR-04: no booking push for Cold");
+  assert.equal(received[1].body.route, "nurture");
+  assert.match(received[1].body.note, /landlord approval/);
+});
+
+test("not-a-fit leads are never handed off (BR-05)", async () => {
+  received.length = 0;
+  const t = await start();
+  await answerAll(t, [["q1_need", "New system"], ["q2_urgency", "Today"], ["q3_ownership", "Rent"]]);
+  assert.equal(received.length, 0);
+  assert.equal((await byToken(t)).handoff_status, "");
+});
+
+test("a failed hand-off doesn't block the homeowner and is retried", async () => {
+  received.length = 0; stubStatus = 500;
+  const r = await complete(REPAIR, "Omar Haddad", "3135550178");
+  assert.equal(r.c.status, 200); assert.equal(r.c.body.result.outcome, "qualified");
+  let rec = await byToken(r.t);
+  assert.equal(rec.handoff_status, "failed"); assert.equal(rec.handoff_error, "HTTP 500"); assert.equal(rec.handoff_attempts, 1);
+  assert.equal((await call("POST", "/api/survey/admin/handoff-retry", {})).status, 401, "retry route is owner only");
+  stubStatus = 200;
+  const retry = await adm("POST", "/api/survey/admin/handoff-retry", {});
+  assert.ok(retry.body.sent >= 1);
+  rec = await byToken(r.t);
+  assert.equal(rec.handoff_status, "sent"); assert.equal(rec.handoff_attempts, 2);
+});
+
+test("hand-off switched off in settings: nothing is sent", async () => {
+  const st = (await adm("GET", "/api/collections/settings/records")).body.items[0];
+  await adm("PATCH", `/api/collections/settings/records/${st.id}`, { handoff_enabled: false });
+  received.length = 0;
+  const r = await complete(REPAIR, "Lucy Bennett", "3135550179");
+  assert.equal(received.length, 0);
+  assert.equal((await byToken(r.t)).handoff_status, "off");
+  await adm("PATCH", `/api/collections/settings/records/${st.id}`, { handoff_enabled: true });
+});
+
+test("FR-09: the booking page gets the first name for a qualified response only", async () => {
+  const q = await complete(REPAIR, "Daniel Kim", "3135550183");
+  const b = await call("GET", `/api/survey/booking/${q.t}`);
+  assert.equal(b.status, 200); assert.equal(b.body.first_name, "Daniel"); assert.equal(b.body.need, "AC not cooling");
+  assert.equal(b.body.phone, undefined); assert.equal(b.body.score, undefined);
+  const nf = await start();
+  await answerAll(nf, [["q1_need", "No heat"], ["q2_urgency", "Today"], ["q3_ownership", "Own"], ["q4_zip", "49503"]]);
+  assert.equal((await call("GET", `/api/survey/booking/${nf}`)).status, 404);
+  assert.equal((await call("GET", "/api/survey/booking/nope")).status, 400);
+  const page = await fetch(PB + "/book.html");
+  assert.equal(page.status, 200);
 });

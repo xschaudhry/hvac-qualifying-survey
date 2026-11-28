@@ -3,6 +3,7 @@
 // not-a-fit stops (BR-02, BR-03) and the score (FR-06): nothing the browser sends about either is used.
 const R = require(`${__hooks}/lib/rules.js`);
 const D = require(`${__hooks}/lib/definition.js`);
+const H = require(`${__hooks}/lib/handoff.js`);
 
 const TOKEN = /^[A-Za-z0-9]{32}$/;
 const SOURCES = ["ad", "website", "text", "other"];
@@ -162,8 +163,24 @@ function contact(app, body) {
     answered_count: stepsAnswered(a, true).length, last_question: "q9_contact",
   });
   finish(rec, outcome);
+  rec.set("handoff_status", "pending");
   app.save(rec);
+  // FR-08: hand the lead to project 01 now. A failure is recorded and retried by the cron job;
+  // the homeowner's result screen never waits on it beyond the 5-second timeout.
+  try { H.attempt(app, rec); } catch (e) { console.log("handoff error", e); }
   return { code: 200, body: { ok: true, result: resultFor(app, outcome, c.contact.name) } };
 }
 
-module.exports = { getSettings, publicConfig, definition, zipCheck, zipInfo, loadScoring, start, answer, contact, stepsAnswered, readAnswers };
+// FR-09: what the booking page may show about a qualified response (first name and need, nothing else).
+function booking(app, token) {
+  if (!TOKEN.test(String(token || ""))) return { code: 400, body: { message: "bad token" } };
+  let rec;
+  try { rec = app.findFirstRecordByFilter("responses", "token = {:t} && outcome = 'qualified'", { t: token }); }
+  catch (_) { return { code: 404, body: { message: "not found" } }; }
+  const a = readAnswers(rec);
+  const s = getSettings(app);
+  return { code: 200, body: { first_name: R.firstName(rec.getString("name")), need: a.q1_need || "", area: rec.getString("area"),
+    business_name: s.getString("business_name"), business_phone: s.getString("business_phone") } };
+}
+
+module.exports = { getSettings, publicConfig, definition, zipCheck, zipInfo, loadScoring, start, answer, contact, booking, stepsAnswered, readAnswers };

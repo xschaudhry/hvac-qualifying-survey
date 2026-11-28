@@ -1,7 +1,7 @@
 # M1 engine check: Formbricks survey engine (`@formbricks/surveys` 1.99.0, MIT)
 
 Date: 28 Nov 2026 · Result: **pass**, decision D-1 option A stands (no fallback needed).
-Test page: `pb_public/spike.html` (test only, removed or replaced in M2). Screenshots: `screenshots/m1-spike-*.png`.
+Test page: `pb_public/spike.html` (test only, in commit c5dd81b; replaced by the real survey page in M2, with screenshots in `screenshots/m2-*.png`).
 
 ## What was tested
 Ran on a throwaway PocketBase server (port 8101, separate data folder) and driven by Playwright in Edge at 390 px.

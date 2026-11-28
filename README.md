@@ -14,7 +14,14 @@ Demo client "Peak Comfort HVAC" is fictional. All data is demo data.
 ## Run (Windows)
 ```powershell
 .\scripts\get-pocketbase.ps1   # once
-.\scripts\run-pb.ps1           # http://127.0.0.1:8100/spike.html
+.\scripts\run-pb.ps1           # survey: http://127.0.0.1:8100/  (add ?src=ad, website or text)
+npm test                       # 10 unit + 10 end-to-end tests (throwaway server on port 8102)
 ```
+
+## How it works
+- `pb_hooks/lib/definition.js`: the survey, defined once in the Formbricks engine format. The page loads it from `/api/survey/definition`.
+- `pb_public/survey.js`: renders questions 1 to 8 with the engine, saves each answer as it's given, shows question 9 (contact details) and the endings.
+- `pb_hooks/lib/rules.js`: validation, not-a-fit stops and scoring (pure functions, unit tested).
+- `pb_hooks/lib/survey.js`: the public API. The server alone decides stops, score and outcome.
 
 Licence: MIT.

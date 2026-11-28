@@ -1,6 +1,6 @@
 # Project 02: 9-question HVAC qualifying survey: checklist
 
-Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formbricks/surveys) · Offer it proves: Booked Jobs System (survey page) · Started: 2026-11-28 · Finished: <date>
+Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formbricks/surveys) · Offer it proves: Booked Jobs System (survey page) · Started: 2026-11-28 · Finished: 2026-11-28
 
 ## 0. FRD
 - [x] FRD with mockups written and approved by owner (28 Nov 2026): `docs/02-hvac-survey-FRD.pdf`
@@ -36,11 +36,11 @@ Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formb
 - [x] `docs/02-hvac-survey-case-study.pdf` exported (4 pages)
 
 ## 6. Portfolio + CV
-- [ ] `portfolio/projects.json` entry added
-- [ ] `cv/master-cv.md` bullet(s) added, ATS check done
-- [ ] CV PDF re-exported
-- [ ] `portfolio/CHANGELOG.md` line added
+- [x] `portfolio/projects.json` entry added
+- [x] `cv/master-cv.md` bullets added (2), one column, text-based, one page
+- [x] CV PDF re-exported (1 page)
+- [x] `portfolio/CHANGELOG.md` line added
 
 ## 7. Share + review
-- [ ] LinkedIn post drafted (owner posts)
+- [x] LinkedIn post drafted (owner posts): `docs/linkedin-post.md`
 - [ ] Review note in `REVIEWS.md`

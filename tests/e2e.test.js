@@ -50,7 +50,7 @@ test.before(async () => {
   assert.ok(fs.existsSync(PB_BIN), "PocketBase missing: run scripts/get-pocketbase.ps1");
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), "survey-e2e-"));
   const dirs = ["--dir", path.join(tmp, "pb"), "--hooksDir", path.join(ROOT, "pb_hooks"), "--migrationsDir", path.join(ROOT, "pb_migrations")];
-  const pw = crypto.randomBytes(18).toString("base64url");
+  const pw = "p" + crypto.randomBytes(18).toString("base64url"); // never starts with "-" (read as a flag)
   execFileSync(PB_BIN, ["migrate", "up", ...dirs], { stdio: "ignore" });
   execFileSync(PB_BIN, ["superuser", "upsert", "e2e@example.test", pw, ...dirs], { stdio: "ignore" });
   await new Promise((r) => stub.listen(STUB_PORT, "127.0.0.1", r));

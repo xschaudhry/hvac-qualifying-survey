@@ -8,6 +8,18 @@ routerAdd("GET", "/api/survey/config", (e) => {
   return e.json(r.code, r.body);
 });
 
+routerAdd("GET", "/api/survey/definition", (e) => {
+  const S = require(`${__hooks}/lib/survey.js`);
+  const r = S.definition();
+  return e.json(r.code, r.body);
+});
+
+routerAdd("GET", "/api/survey/zip/{zip}", (e) => {
+  const S = require(`${__hooks}/lib/survey.js`);
+  const r = S.zipCheck(e.app, e.request.pathValue("zip"));
+  return e.json(r.code, r.body);
+});
+
 routerAdd("POST", "/api/survey/start", (e) => {
   const S = require(`${__hooks}/lib/survey.js`);
   const r = S.start(e.app, e.requestInfo().body);
@@ -17,5 +29,11 @@ routerAdd("POST", "/api/survey/start", (e) => {
 routerAdd("POST", "/api/survey/answer", (e) => {
   const S = require(`${__hooks}/lib/survey.js`);
   const r = S.answer(e.app, e.requestInfo().body);
+  return e.json(r.code, r.body);
+});
+
+routerAdd("POST", "/api/survey/contact", (e) => {
+  const S = require(`${__hooks}/lib/survey.js`);
+  const r = S.contact(e.app, e.requestInfo().body);
   return e.json(r.code, r.body);
 });

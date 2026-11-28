@@ -1,0 +1,76 @@
+/* Survey page (S1 questions, S2 qualified, S3 not a fit). Original design from the approved FRD-02 mockups;
+   patterns (big answer tiles, one question per screen, slim progress bar) studied from Dribbble survey shots. */
+:root { --ink:#141a26; --muted:#667085; --faint:#8a93a6; --line:#dde2ea; --soft:#f5f7fa; --side:#121826; --accent:#ff7a45; --gold:#ffb547; --good:#12855a; --good-bg:#e7f6ee; --bad:#c2410c; }
+* { box-sizing: border-box; margin: 0; }
+html, body { min-height: 100%; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: #eef1f6; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; border: 0; }
+[hidden] { display: none !important; }
+.page { min-height: 100vh; max-width: 480px; margin: 0 auto; background: #fff; padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+@media (min-width: 520px) { body { padding: 32px 0; } .page { min-height: 760px; border-radius: 28px; box-shadow: 0 24px 48px rgba(16,24,40,.12); } }
+
+.hd { display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+.brand i { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, var(--gold), var(--accent)); display: grid; place-items: center; font-style: normal; font-weight: 800; }
+.step { font-size: 12.5px; color: var(--faint); font-weight: 600; }
+.prog { margin: 14px 0 4px; height: 5px; background: #e6eaf2; border-radius: 3px; overflow: hidden; }
+.prog b { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .25s ease; }
+.prog.done b { background: var(--good); } .prog.grey b { background: var(--faint); }
+
+/* The Formbricks engine, themed through its own CSS variables. */
+#survey { flex: 1; display: flex; flex-direction: column; }
+#survey #fbjs {
+  --fb-brand-color: #121826; --fb-brand-text-color: #fff; --fb-heading-color: #141a26; --fb-subheading-color: #667085;
+  --fb-border-color: #dde2ea; --fb-border-color-highlight: #121826; --fb-focus-color: #3056d3;
+  --fb-survey-background-color: #fff; --fb-accent-background-color: #f5f7fa; --fb-accent-background-color-selected: #eef1f6;
+  --fb-placeholder-color: #8a93a6; --fb-info-text-color: #667085; --fb-back-btn-border: #dde2ea; --fb-submit-btn-border: transparent;
+  font-family: inherit;
+}
+#survey #fbjs, #survey #fbjs * { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif !important; }
+#survey #fbjs .px-6 { padding-left: 0 !important; padding-right: 0 !important; }
+#survey #fbjs .pt-6 { padding-top: 22px !important; }
+/* Show every option instead of a short scrolling box (5 options were cut off on a phone). */
+#survey #fbjs .max-h-\[33vh\] { max-height: none !important; overflow: visible !important; padding-right: 0 !important; }
+/* Question heading and help text (the engine renders them as labels). */
+#survey #fbjs form > label.text-heading { font-size: 23px !important; line-height: 1.2 !important; font-weight: 700 !important; margin-bottom: 6px !important; }
+#survey #fbjs form > label.text-subheading { font-size: 14px !important; color: var(--muted) !important; }
+#survey #fbjs [role="radiogroup"] { padding-top: 4px !important; }
+#survey #fbjs [role="radiogroup"] > * + * { margin-top: 9px !important; }
+#survey #fbjs [role="radiogroup"] label { border-radius: 14px !important; padding: 15px 14px !important; border-width: 1.5px !important; }
+#survey #fbjs [role="radiogroup"] label span { font-size: 15.5px !important; font-weight: 600 !important; }
+#survey #fbjs [role="radiogroup"] label:has(input:checked) { background: #121826 !important; border-color: #121826 !important; }
+#survey #fbjs [role="radiogroup"] label:has(input:checked) span { color: #fff !important; }
+#survey #fbjs input[type="radio"] { width: 18px !important; height: 18px !important; }
+#survey #fbjs input[type="text"] { font-size: 24px !important; letter-spacing: 4px; font-weight: 700; border-radius: 14px !important; padding: 14px !important; border: 1.5px solid #121826 !important; }
+#survey #fbjs button { border-radius: 12px !important; min-height: 48px; padding: 0 22px !important; font-size: 15px !important; }
+
+.zipnote { margin-top: 12px; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; }
+.zipnote.ok { background: var(--good-bg); color: var(--good); }
+.zipnote.no { background: #fdeee6; color: var(--bad); }
+.zipnote.hint { background: var(--soft); color: #475066; font-weight: 400; }
+
+/* Question 9: our own card in the same style (the engine has no multi-field question). */
+h1 { font-size: 23px; line-height: 1.2; margin: 22px 0 6px; } .lead { color: var(--muted); font-size: 14px; line-height: 1.5; }
+form { display: flex; flex-direction: column; flex: 1; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 600; }
+.field small { font-weight: 400; color: var(--faint); }
+.field input { font: inherit; font-size: 16px; font-weight: 400; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; color: var(--ink); }
+.field input:focus, .consent input:focus-visible { outline: 3px solid #3056d3; outline-offset: 2px; }
+.field input[aria-invalid="true"] { border-color: var(--bad); }
+.field .msg { color: var(--bad); font-weight: 400; font-size: 12.5px; min-height: 0; }
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 16px; cursor: pointer; }
+.consent input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--side); }
+.err { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 10px; }
+.grow { flex: 1; min-height: 16px; }
+.dock { position: sticky; bottom: 0; background: linear-gradient(to top, #fff 75%, transparent); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.cta { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 52px; border-radius: 14px; background: var(--side); color: #fff; font-weight: 600; font-size: 15.5px; text-decoration: none; }
+.cta:disabled { opacity: .6; cursor: wait; } .cta.soft { background: var(--soft); color: var(--ink); }
+.back { background: none; color: var(--faint); font-size: 13px; padding: 6px; }
+.fine { font-size: 12px; color: var(--faint); text-align: center; }
+
+/* Endings (FR-07) */
+.badge { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; margin: 26px 0 16px; }
+.badge.good { background: var(--good-bg); color: var(--good); } .badge.info { background: var(--soft); color: #475066; font-weight: 700; }
+.list { list-style: none; padding: 0; margin-top: 16px; font-size: 14px; color: #344054; display: flex; flex-direction: column; gap: 9px; }
+.list li::before { content: "→"; color: var(--accent); font-weight: 700; margin-right: 8px; }
+.foot { margin-top: 14px; }

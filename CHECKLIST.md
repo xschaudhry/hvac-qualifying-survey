@@ -12,15 +12,15 @@ Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formb
 - [x] Repo created, first commit
 
 ## 2. Build
-- [ ] Branding, demo data and copy replaced
-- [ ] Feature 1 working end to end
+- [x] Branding, demo data and copy replaced (Peak Comfort HVAC, 122 demo responses)
+- [x] Feature 1 working end to end: 9 questions, branching, stops, scoring (M2)
 - [ ] Feature 2 working
 - [ ] Feature 3 working
 - [ ] Commits are small and clearly named
 
 ## 3. Quality
 - [ ] Validation and error handling
-- [ ] 5+ automated tests passing
+- [x] 5+ automated tests passing (20: 10 unit, 10 end-to-end)
 - [ ] Code review pass done, messiest file refactored
 - [ ] Desktop + mobile tested, 5 defects logged, top 3 fixed
 

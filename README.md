@@ -1,6 +1,6 @@
 # 9-question HVAC qualifying survey
 
-TRXmode portfolio project 02 (work in progress, milestone 1 of 5). Leads from ads answer nine quick questions; renters asking for a new system and homes outside the service area get a polite exit; everyone else is scored 0–100 and sent to booking.
+TRXmode portfolio project 02 (work in progress, milestone 2 of 5). Leads from ads answer nine quick questions; renters asking for a new system and homes outside the service area get a polite exit; everyone else is scored 0–100 and sent to booking.
 
 Demo client "Peak Comfort HVAC" is fictional. All data is demo data.
 

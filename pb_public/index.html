@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Get help with your heating or cooling · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="survey.css">
+</head>
+<body>
+<main class="page">
+  <div class="hd"><span class="brand"><i>P</i><span class="biz">Peak Comfort HVAC</span></span><span class="step" id="step">1 of 9</span></div>
+  <div class="prog" id="prog"><b></b></div>
+
+  <!-- S1: questions 1 to 8, rendered by the Formbricks survey engine -->
+  <section id="survey" aria-live="polite"></section>
+
+  <!-- S1: question 9, contact details -->
+  <section id="contact" hidden>
+    <h1>Where should we send your time options?</h1>
+    <p class="lead">Last step. We'll text you to confirm.</p>
+    <form id="cform" novalidate>
+      <label class="field">Your name<input name="name" autocomplete="name" maxlength="120" required><span class="msg" data-for="name"></span></label>
+      <label class="field">Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required><span class="msg" data-for="phone"></span></label>
+      <label class="field">Email <small>optional</small><input name="email" type="email" autocomplete="email" maxlength="254"><span class="msg" data-for="email"></span></label>
+      <label class="consent"><input type="checkbox" name="sms_consent">
+        <span>I agree to get texts from <span class="biz">Peak Comfort HVAC</span> about my request. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+      <p class="err" id="cerr" role="alert"></p>
+      <div class="grow"></div>
+      <div class="dock">
+        <button type="submit" class="cta" id="cgo">See my options</button>
+        <button type="button" class="back" id="cback">← Back</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- S2 / S3: endings -->
+  <section id="result" hidden>
+    <div class="badge" id="rbadge"></div>
+    <h1 id="rhead"></h1>
+    <p class="lead" id="rtext"></p>
+    <ul class="list" id="rlist" hidden></ul>
+    <div class="grow"></div>
+    <div class="dock"><a class="cta" id="rcta" href="#"></a><p class="fine" id="rfine"></p></div>
+  </section>
+
+  <p class="fine foot" id="foot">Your answers go only to <span class="biz">Peak Comfort HVAC</span>.</p>
+</main>
+<script src="vendor/formbricks-surveys/index.umd.js"></script>
+<script src="survey.js"></script>
+</body>
+</html>

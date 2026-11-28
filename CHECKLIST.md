@@ -19,17 +19,17 @@ Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formb
 - [ ] Commits are small and clearly named
 
 ## 3. Quality
-- [ ] Validation and error handling
-- [x] 5+ automated tests passing (20: 10 unit, 10 end-to-end)
-- [ ] Code review pass done, messiest file refactored
-- [ ] Desktop + mobile tested, 5 defects logged, top 3 fixed
+- [x] Validation and error handling
+- [x] 5+ automated tests passing (34: 13 unit, 21 end-to-end)
+- [x] Code review pass done (R1-R7), messiest file refactored (`survey.js` endings)
+- [x] Desktop + mobile tested, 8 defects logged, all fixed (`docs/quality.md`)
 
 ## 4. Publish
-- [ ] No secrets or dead code in the repo, `.env.example` only
-- [ ] README: what, stack, install, screenshots, live link, source credit
-- [ ] Install steps tested in a clean folder
+- [x] No secrets or dead code in the repo, `.env.example` only
+- [x] README: what, stack, install, screenshots, source credit (no live link: not deployed)
+- [x] Install steps tested in a clean folder: fresh clone passes all 34 tests
 - [ ] Deployed (owner approved), checked on a phone
-- [ ] 60-second demo recorded
+- [x] 60-second demo recorded (`docs/demo.mp4`, 51 s)
 
 ## 5. Document
 - [ ] Case study drafted (7 sections), every claim checked

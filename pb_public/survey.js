@@ -203,7 +203,7 @@
   // One entry per outcome. Text under the heading comes from the owner's settings (r.text).
   const ENDINGS = {
     qualified: { bar: "done", badge: ["good", "✓"], head: (r) => `Good news, ${r.first_name}. We can help.`, cta: "primary",
-      ctaText: () => "Pick a time", href: (r) => (r.booking_url || "/book.html") + "?r=" + encodeURIComponent(state.token),
+      ctaText: () => "Pick a time", href: (r) => r.booking_url || "/book.html?r=" + encodeURIComponent(state.token),
       fine: (r, texted) => (texted ? "We'll also text you to confirm." : "Or call us: " + r.business_phone) },
     cold: { bar: "done", badge: ["good", "✓"], head: (r) => `Thanks, ${r.first_name}.`, cta: "soft",
       ctaText: (r) => "Need us sooner? Call " + r.business_phone, fine: () => "" },

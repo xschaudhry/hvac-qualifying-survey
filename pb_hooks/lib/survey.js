@@ -4,6 +4,7 @@
 const R = require(`${__hooks}/lib/rules.js`);
 const D = require(`${__hooks}/lib/definition.js`);
 const H = require(`${__hooks}/lib/handoff.js`);
+const BL = require(`${__hooks}/lib/bookinglink.js`);
 
 const TOKEN = /^[A-Za-z0-9]{32}$/;
 const SOURCES = ["ad", "website", "text", "other"];
@@ -98,7 +99,6 @@ function resultFor(app, outcome, name) {
   const vars = { name: R.firstName(name), business_name: s.getString("business_name"), business_phone: s.getString("business_phone") };
   const textField = { qualified: "txt_qualified", cold: "txt_cold", not_fit_renter: "txt_not_fit_renter", not_fit_area: "txt_not_fit_area" }[outcome];
   const out = { outcome, first_name: name ? vars.name : "", text: R.fill(s.getString(textField), vars), business_phone: vars.business_phone };
-  if (outcome === "qualified") out.booking_url = s.getString("booking_url");
   return out;
 }
 
@@ -145,7 +145,7 @@ function answer(app, body) {
 // Question 9: contact details, then the server scores the stored answers and routes (FR-06, FR-07).
 function contact(app, body) {
   body = body || {};
-  let out, id = "";
+  let out, id = "", qualifiedId = "";
   // One transaction: a double tap or a retried request can't score and hand off the same response twice.
   app.runInTransaction((tx) => {
     const f = findOpen(tx, body.token);
@@ -176,12 +176,20 @@ function contact(app, body) {
     finish(rec, outcome);
     tx.save(rec);
     id = bot ? "" : rec.id;
+    if (outcome === "qualified") qualifiedId = rec.id;
     out = { code: 200, body: { ok: true, result: resultFor(tx, outcome, c.contact.name) } };
   });
   // FR-08: hand the lead to project 01 after the transaction (the HTTP call must not hold the database lock).
   // A failure is recorded and retried by the cron job; the homeowner never waits beyond the 5-second timeout.
   if (id) {
     try { H.attempt(app, app.findRecordById("responses", id)); } catch (e) { console.log("handoff error", e); }
+  }
+  // "Pick a time" (FR-09): a booking link from project 03 with the answers attached, or the demo booking page.
+  if (qualifiedId && out && out.code === 200) {
+    const rec = app.findRecordById("responses", qualifiedId);
+    const link = id ? BL.create(app, rec) : "";
+    const fallback = getSettings(app).getString("booking_url") || "/book.html";
+    out.body.result.booking_url = link || fallback + (fallback.indexOf("?") >= 0 ? "&" : "?") + "r=" + encodeURIComponent(rec.getString("token"));
   }
   return out;
 }

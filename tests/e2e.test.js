@@ -13,12 +13,21 @@ const STUB_PORT = 8103;
 const SECRET = crypto.randomBytes(24).toString("hex");
 const http = require("node:http");
 // Stands in for project 01's survey webhook: records what it gets; answers with stubStatus.
-const received = [];
-let stubStatus = 200;
+const received = [], links = [];
+let stubStatus = 200, linkStatus = 200;
+const BOOKING_SECRET = crypto.randomBytes(24).toString("hex");
+// Also stands in for project 03's booking-link route.
 const stub = http.createServer((req, res) => {
   let data = "";
   req.on("data", (c) => (data += c));
-  req.on("end", () => { received.push({ secret: req.headers["x-webhook-secret"], body: JSON.parse(data || "{}") }); res.writeHead(stubStatus); res.end("{}"); });
+  req.on("end", () => {
+    if (req.url === "/api/booking/links") {
+      links.push({ secret: req.headers["x-booking-secret"], body: JSON.parse(data || "{}") });
+      res.writeHead(linkStatus, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ link_id: "L".repeat(24), url: "http://booking.test/book.html?l=" + "L".repeat(24) }));
+    }
+    received.push({ secret: req.headers["x-webhook-secret"], body: JSON.parse(data || "{}") }); res.writeHead(stubStatus); res.end("{}");
+  });
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -46,7 +55,7 @@ test.before(async () => {
   execFileSync(PB_BIN, ["superuser", "upsert", "e2e@example.test", pw, ...dirs], { stdio: "ignore" });
   await new Promise((r) => stub.listen(STUB_PORT, "127.0.0.1", r));
   proc = spawn(PB_BIN, ["serve", ...dirs, "--publicDir", path.join(ROOT, "pb_public"), "--http", `127.0.0.1:${PORT}`],
-    { stdio: "ignore", env: { ...process.env, HANDOFF_SECRET: SECRET } });
+    { stdio: "ignore", env: { ...process.env, HANDOFF_SECRET: SECRET, BOOKING_API: `http://127.0.0.1:${STUB_PORT}`, BOOKING_SECRET } });
   for (let i = 0; i < 60; i++) {
     try { const r = await call("POST", "/api/collections/_superusers/auth-with-password", { identity: "e2e@example.test", password: pw }); if (r.status === 200) { token = r.body.token; break; } } catch (_) {}
     await sleep(250);
@@ -323,4 +332,28 @@ test("R2: a bot that fills the hidden field sees success but is never handed off
   assert.equal(received.length, 0);
   const rec = await byToken(r.t);
   assert.equal(rec.handoff_status, "skipped"); assert.match(rec.handoff_error, /honeypot/);
+});
+
+// ---- Project 03 link (FRD-03 FR-05, D-5) ----
+test("Pick a time: a qualified lead gets project 03's booking link with the answers; Cold gets none; fallback if 03 is down", async () => {
+  links.length = 0; linkStatus = 200;
+  const q = await complete(REPAIR, "Hannah Price", "3135550187");
+  assert.equal(q.c.body.result.booking_url, "http://booking.test/book.html?l=" + "L".repeat(24));
+  assert.equal(links.length, 1);
+  const l = links[0];
+  assert.equal(l.secret, BOOKING_SECRET);
+  const rec = await byToken(q.t);
+  assert.deepEqual([l.body.source, l.body.name, l.body.phone, l.body.need, l.body.tier, l.body.score, l.body.external_ref],
+    ["survey", "Hannah Price", "+13135550187", "AC repair", "hot", 95, "survey:" + rec.id]);
+  assert.equal(l.body.summary, "AC not cooling · today · 48202");
+  assert.equal(l.body.answers.q8_symptom, "Not turning on");
+
+  links.length = 0;
+  const cold = await complete(COLD, "Kofi Asante", "3135550188");
+  assert.equal(cold.c.body.result.booking_url, undefined); assert.equal(links.length, 0, "BR-04: no booking push for Cold");
+
+  linkStatus = 500;
+  const down = await complete(REPAIR, "Owen Clarke", "3135550189");
+  assert.match(down.c.body.result.booking_url, /^\/book\.html\?r=[A-Za-z0-9]{32}$/, "falls back to the demo booking page");
+  linkStatus = 200;
 });

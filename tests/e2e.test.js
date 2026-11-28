@@ -304,3 +304,23 @@ test("FR-13/FR-14: tier cut-offs and ending wording from settings are used", asy
   assert.equal((await byToken(r.t)).tier, "cold");
   await adm("PATCH", `/api/collections/settings/records/${st.id}`, { hot_min: 70, warm_min: 40, txt_cold: st.txt_cold });
 });
+
+// ---- M5: code-review fixes ----
+test("R1: two simultaneous contact submits score and hand off once", async () => {
+  received.length = 0;
+  const t = await start();
+  await answerAll(t, REPAIR);
+  const body = { token: t, name: "Zara Ali", phone: "3135550185", sms_consent: true };
+  const [a, b] = await Promise.all([call("POST", "/api/survey/contact", body), call("POST", "/api/survey/contact", body)]);
+  assert.deepEqual([a.status, b.status].sort(), [200, 409]);
+  assert.equal(received.length, 1, "handed off once");
+});
+
+test("R2: a bot that fills the hidden field sees success but is never handed off", async () => {
+  received.length = 0;
+  const r = await complete(REPAIR, "Bot McBot", "3135550186", { company: "Acme" });
+  assert.equal(r.c.status, 200); assert.equal(r.c.body.result.outcome, "qualified");
+  assert.equal(received.length, 0);
+  const rec = await byToken(r.t);
+  assert.equal(rec.handoff_status, "skipped"); assert.match(rec.handoff_error, /honeypot/);
+});

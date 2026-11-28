@@ -21,12 +21,15 @@
 
   // ---- saving: one request at a time, in order ----
   let queue = Promise.resolve();
+  const post = (data) => api("POST", "/api/survey/answer", { token: state.token, data });
   function save(data) {
-    queue = queue.then(() => api("POST", "/api/survey/answer", { token: state.token, data }))
+    // One retry on a dropped connection. If it still fails, the contact step notices the gap and sends the
+    // homeowner back to that question (see "missing" below), so nobody is stuck.
+    queue = queue.then(() => post(data).catch(() => new Promise((ok) => setTimeout(ok, 800)).then(() => post(data))))
       .then((r) => {
         if (r.status === 200 && r.body.stop && !state.stopped) { state.stopped = true; showResult(r.body.stop); }
       })
-      .catch(() => {}); // a lost save shows up as drop-off; the homeowner isn't blocked
+      .catch(() => {});
     return queue;
   }
 
@@ -162,10 +165,20 @@
     $("cgo").disabled = true;
     queue.then(() => api("POST", "/api/survey/contact", {
       token: state.token, name: f.elements.name.value, phone: f.elements.phone.value,
-      email: f.elements.email.value, sms_consent: f.elements.sms_consent.checked,
+      email: f.elements.email.value, sms_consent: f.elements.sms_consent.checked, company: f.elements.company.value,
     })).then((r) => {
       $("cgo").disabled = false;
       if (r.status === 200) { state.stopped = true; showResult(r.body.result, f.elements.sms_consent.checked); return; }
+      if (r.body && Array.isArray(r.body.missing) && r.body.missing.length) {
+        // An earlier answer never reached the server: go back to it, then the survey comes back here.
+        const first = r.body.missing[0];
+        const qid = first === "q8" ? (state.newSystem ? "q8_budget" : "q8_symptom") : first;
+        $("contact").hidden = true; $("survey").hidden = false;
+        render(qid);
+        const note = document.createElement("p"); note.className = "zipnote hint"; note.textContent = "One answer didn't save. Please answer this one again.";
+        $("survey").prepend(note);
+        return;
+      }
       const errs = (r.body && r.body.errors) || {};
       showErrors(f, errs);
       if (!Object.keys(errs).length) $("cerr").textContent = (r.body && r.body.message) || "Something went wrong. Please try again.";
@@ -187,42 +200,38 @@
   });
 
   // ---- endings (FR-07): never the score or tier (BR-07) ----
+  // One entry per outcome. Text under the heading comes from the owner's settings (r.text).
+  const ENDINGS = {
+    qualified: { bar: "done", badge: ["good", "✓"], head: (r) => `Good news, ${r.first_name}. We can help.`, cta: "primary",
+      ctaText: () => "Pick a time", href: (r) => (r.booking_url || "/book.html") + "?r=" + encodeURIComponent(state.token),
+      fine: (r, texted) => (texted ? "We'll also text you to confirm." : "Or call us: " + r.business_phone) },
+    cold: { bar: "done", badge: ["good", "✓"], head: (r) => `Thanks, ${r.first_name}.`, cta: "soft",
+      ctaText: (r) => "Need us sooner? Call " + r.business_phone, fine: () => "" },
+    not_fit_renter: { bar: "grey", badge: ["info", "i"], head: () => "Thanks. We're not the right fit for this one.", cta: "soft",
+      list: ["Share our number with your landlord", "Need a repair instead? Call us, we can still help"],
+      ctaText: (r) => "Call " + r.business_phone, fine: () => "We won't text you about this request." },
+    not_fit_area: { bar: "grey", badge: ["info", "i"], head: () => "Sorry, we don't cover that area yet.", cta: "soft",
+      ctaText: (r) => "Call " + r.business_phone, fine: () => "We won't text you about this request." },
+  };
+
   function showResult(r, texted) {
+    const end = ENDINGS[r.outcome] || ENDINGS.not_fit_area;
     $("survey").hidden = true; $("contact").hidden = true; $("result").hidden = false;
     state.current = "result"; state.outcome = r.outcome;
-    const phone = r.business_phone || "";
-    const tel = "tel:" + phone.replace(/[^\d+]/g, "");
-    const badge = $("rbadge"), cta = $("rcta"), list = $("rlist");
-    list.hidden = true; list.innerHTML = "";
+    setStep(9, end.bar);
+    $("step").textContent = "Done";
+    $("rbadge").className = "badge " + end.badge[0]; $("rbadge").textContent = end.badge[1];
+    $("rhead").textContent = end.head(r);
     $("rtext").textContent = r.text || "";
-    if (r.outcome === "qualified") {
-      setStep(9, "done");
-      badge.className = "badge good"; badge.textContent = "✓";
-      $("rhead").textContent = "Good news, " + r.first_name + ". We can help.";
-      cta.className = "cta"; cta.textContent = "Pick a time";
-      cta.href = (r.booking_url || "/book.html") + "?r=" + encodeURIComponent(state.token);
-      $("rfine").textContent = texted ? "We'll also text you to confirm." : "Or call us: " + phone;
-    } else if (r.outcome === "cold") {
-      setStep(9, "done");
-      badge.className = "badge good"; badge.textContent = "✓";
-      $("rhead").textContent = "Thanks, " + r.first_name + ".";
-      cta.className = "cta soft"; cta.textContent = "Need us sooner? Call " + phone; cta.href = tel;
-      $("rfine").textContent = "";
-    } else {
-      setStep(9, "grey");
-      $("step").textContent = "Done";
-      badge.className = "badge info"; badge.textContent = "i";
-      $("rhead").textContent = r.outcome === "not_fit_renter" ? "Thanks. We're not the right fit for this one." : "Sorry, we don't cover that area yet.";
-      if (r.outcome === "not_fit_renter") {
-        list.hidden = false;
-        for (const t of ["Share our number with your landlord", "Need a repair instead? Call us, we can still help"]) {
-          const li = document.createElement("li"); li.textContent = t; list.appendChild(li);
-        }
-      }
-      cta.className = "cta soft"; cta.textContent = "Call " + phone; cta.href = tel;
-      $("rfine").textContent = "We won't text you about this request.";
-    }
-    $("rhead").focus && $("rhead").setAttribute("tabindex", "-1");
+    const list = $("rlist");
+    list.replaceChildren(...(end.list || []).map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+    list.hidden = !end.list;
+    const cta = $("rcta");
+    cta.className = end.cta === "primary" ? "cta" : "cta soft";
+    cta.textContent = end.ctaText(r);
+    cta.href = end.href ? end.href(r) : "tel:" + String(r.business_phone || "").replace(/[^\d+]/g, "");
+    $("rfine").textContent = end.fine(r, texted);
+    $("rhead").setAttribute("tabindex", "-1");
     window.scrollTo(0, 0);
   }
 

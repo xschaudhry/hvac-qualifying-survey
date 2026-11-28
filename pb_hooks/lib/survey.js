@@ -112,63 +112,78 @@ function answer(app, body) {
   const value = R.validAnswer(qid, data[qid]);
   if (value === null) return { code: 400, body: { message: "That answer isn't one of the options." } };
 
-  const f = findOpen(app, body.token);
-  if (f.err) return f.err;
-  const rec = f.rec;
+  // Read, change and save in one transaction so two requests for the same response can't overwrite each other.
+  let out;
+  app.runInTransaction((tx) => {
+    const f = findOpen(tx, body.token);
+    if (f.err) { out = f.err; return; }
+    const rec = f.rec;
+    const a = readAnswers(rec);
+    a[qid] = value;
+    rec.set("answers", a);
+    rec.set("answered_count", stepsAnswered(a, false).length);
+    rec.set("last_question", qid.indexOf("q8_") === 0 ? "q8" : qid);
+    rec.set("flags", R.flags(a));
 
-  const a = readAnswers(rec);
-  a[qid] = value;
-  rec.set("answers", a);
-  rec.set("answered_count", stepsAnswered(a, false).length);
-  rec.set("last_question", qid.indexOf("q8_") === 0 ? "q8" : qid);
-  rec.set("flags", R.flags(a));
-
-  let inArea;
-  let area = "";
-  if (a.q4_zip) {
-    const z = zipInfo(app, a.q4_zip);
-    inArea = z.in_area;
-    area = z.area;
-    rec.set("zip", a.q4_zip);
-    rec.set("area", area);
-  }
-  const stop = R.stopReason(a, inArea);
-  if (stop) finish(rec, stop);
-  app.save(rec);
-  return { code: 200, body: { ok: true, stop: stop ? resultFor(app, stop, "") : null, area } };
+    let inArea;
+    let area = "";
+    if (a.q4_zip) {
+      const z = zipInfo(tx, a.q4_zip);
+      inArea = z.in_area;
+      area = z.area;
+      rec.set("zip", a.q4_zip);
+      rec.set("area", area);
+    }
+    const stop = R.stopReason(a, inArea);
+    if (stop) finish(rec, stop);
+    tx.save(rec);
+    out = { code: 200, body: { ok: true, stop: stop ? resultFor(tx, stop, "") : null, area } };
+  });
+  return out;
 }
 
 // Question 9: contact details, then the server scores the stored answers and routes (FR-06, FR-07).
 function contact(app, body) {
   body = body || {};
-  const f = findOpen(app, body.token);
-  if (f.err) return f.err;
-  const rec = f.rec;
-  const a = readAnswers(rec);
+  let out, id = "";
+  // One transaction: a double tap or a retried request can't score and hand off the same response twice.
+  app.runInTransaction((tx) => {
+    const f = findOpen(tx, body.token);
+    if (f.err) { out = f.err; return; }
+    const rec = f.rec;
+    const a = readAnswers(rec);
 
-  const missing = D.STEPS.filter((st) => st.key !== "q9_contact" && st.key !== "q8" && a[st.key] === undefined).map((st) => st.key);
-  if (a[R.q8Key(a)] === undefined) missing.push("q8");
-  if (missing.length) return { code: 400, body: { message: "Please answer the earlier questions first.", missing } };
-  if (R.stopReason(a, zipInfo(app, a.q4_zip).in_area)) return { code: 409, body: { message: "not a fit" } };
+    const missing = D.STEPS.filter((st) => st.key !== "q9_contact" && st.key !== "q8" && a[st.key] === undefined).map((st) => st.key);
+    if (a[R.q8Key(a)] === undefined) missing.push("q8");
+    if (missing.length) { out = { code: 400, body: { message: "Please answer the earlier questions first.", missing } }; return; }
+    if (R.stopReason(a, zipInfo(tx, a.q4_zip).in_area)) { out = { code: 409, body: { message: "not a fit" } }; return; }
 
-  const c = R.cleanContact(body);
-  if (!c.ok) return { code: 400, body: { message: "Please check your details.", errors: c.errors } };
+    const c = R.cleanContact(body);
+    if (!c.ok) { out = { code: 400, body: { message: "Please check your details.", errors: c.errors } }; return; }
 
-  const sc = loadScoring(app);
-  const s = R.score(a, sc.points, sc.cutoffs);
-  const outcome = R.outcomeForTier(s.tier);
-  rec.load({
-    name: c.contact.name, phone: c.contact.phone, email: c.contact.email, sms_consent: c.contact.sms_consent,
-    score: s.score, tier: s.tier, score_breakdown: s.breakdown,
-    answered_count: stepsAnswered(a, true).length, last_question: "q9_contact",
+    const sc = loadScoring(tx);
+    const s = R.score(a, sc.points, sc.cutoffs);
+    const outcome = R.outcomeForTier(s.tier);
+    // Honeypot (hidden "company" field): a bot filled it in. Looks like success, but the lead is stored as
+    // skipped and never handed off, so nobody gets texted because of it.
+    const bot = String(body.company || "").trim() !== "";
+    rec.load({
+      name: c.contact.name, phone: c.contact.phone, email: c.contact.email, sms_consent: c.contact.sms_consent,
+      score: s.score, tier: s.tier, score_breakdown: s.breakdown,
+      answered_count: stepsAnswered(a, true).length, last_question: "q9_contact",
+      handoff_status: bot ? "skipped" : "pending", handoff_error: bot ? "honeypot filled: likely a bot" : "",
+    });
+    finish(rec, outcome);
+    tx.save(rec);
+    id = bot ? "" : rec.id;
+    out = { code: 200, body: { ok: true, result: resultFor(tx, outcome, c.contact.name) } };
   });
-  finish(rec, outcome);
-  rec.set("handoff_status", "pending");
-  app.save(rec);
-  // FR-08: hand the lead to project 01 now. A failure is recorded and retried by the cron job;
-  // the homeowner's result screen never waits on it beyond the 5-second timeout.
-  try { H.attempt(app, rec); } catch (e) { console.log("handoff error", e); }
-  return { code: 200, body: { ok: true, result: resultFor(app, outcome, c.contact.name) } };
+  // FR-08: hand the lead to project 01 after the transaction (the HTTP call must not hold the database lock).
+  // A failure is recorded and retried by the cron job; the homeowner never waits beyond the 5-second timeout.
+  if (id) {
+    try { H.attempt(app, app.findRecordById("responses", id)); } catch (e) { console.log("handoff error", e); }
+  }
+  return out;
 }
 
 // FR-09: what the booking page may show about a qualified response (first name and need, nothing else).

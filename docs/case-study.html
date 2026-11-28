@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case Study 02: 9-question HVAC qualifying survey</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 14mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2230; font-size: 10.2pt; line-height: 1.5; }
+  .page { padding: 0; }
+  .cover { background: #121826; color: #e8ecf4; padding: 18mm 16mm 14mm; height: 297mm; overflow: hidden; break-after: page; }
+  .brand { display: flex; justify-content: space-between; font-size: 8.5pt; letter-spacing: .09em; text-transform: uppercase; color: #9fb0cc; }
+  .brand b { color: #fff; }
+  .cover h1 { font-size: 30pt; line-height: 1.08; margin: 16mm 0 4mm; color: #fff; letter-spacing: -.01em; }
+  .cover h1 span { color: #ffb547; }
+  .lede { font-size: 12pt; color: #c9d1e0; max-width: 150mm; line-height: 1.45; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 9mm; }
+  .fact { background: #1f2840; border-radius: 3mm; padding: 3mm 3.5mm; }
+  .fact small { display: block; font-size: 7pt; letter-spacing: .07em; text-transform: uppercase; color: #9fb0cc; }
+  .fact b { font-size: 10pt; color: #fff; font-weight: 600; }
+  .hero { margin-top: 9mm; border-radius: 3mm; overflow: hidden; border: 1px solid #2b3550; }
+  .hero img { display: block; width: 100%; }
+  .note-demo { margin-top: 4mm; font-size: 8pt; color: #9fb0cc; }
+
+  h2 { font-size: 13pt; margin: 7mm 0 2.5mm; display: flex; align-items: baseline; gap: 3mm; break-after: avoid; }
+  h2 i { font-style: normal; font-size: 9pt; color: #fff; background: #ff7a45; border-radius: 50%; width: 6mm; height: 6mm; display: inline-grid; place-items: center; flex: none; }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0 0 2.5mm; }
+  ul { margin: 0 0 2.5mm; padding-left: 5mm; } li { margin: 1mm 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .card { background: #f4f6f9; border-radius: 3mm; padding: 4mm 4.5mm; break-inside: avoid; }
+  .card h3 { font-size: 10pt; margin-bottom: 1.5mm; }
+  .card p { font-size: 9.4pt; margin: 0; }
+  .card .t { display: block; color: #8a5a12; font-size: 8.6pt; margin-top: 1.5mm; }
+  .decisions { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+  .diagram { border: 1px solid #e1e5ec; border-radius: 3mm; padding: 4mm; margin: 3mm 0; break-inside: avoid; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .shots { display: grid; grid-template-columns: 1fr; gap: 3mm; margin-top: 3mm; }
+  .shot { border: 1px solid #e1e5ec; border-radius: 3mm; overflow: hidden; break-inside: avoid; }
+  .shot img { width: 100%; display: block; }
+  .cap { font-size: 8pt; color: #667085; margin: 1.5mm 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 2mm 0 3mm; break-inside: avoid; }
+  th, td { text-align: left; padding: 2.2mm 2.5mm; border-bottom: 1px solid #e4e7ed; vertical-align: top; }
+  th { background: #f4f6f9; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: #667085; }
+  td b { color: #12855a; }
+  .warn { background: #fbf3e8; border: 1px solid #efd9b8; border-radius: 3mm; padding: 3mm 4mm; font-size: 9.3pt; break-inside: avoid; }
+  .break { break-before: page; }
+  .foot { margin-top: 6mm; padding-top: 3mm; border-top: 1px solid #e1e5ec; font-size: 7.8pt; color: #667085; display: flex; justify-content: space-between; }
+  .role { font-size: 9.4pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="brand"><span><b>TRXmode AI Systems</b> · Portfolio</span><span>Case study 02 of 10 · Nov 2026</span></div>
+  <h1>Nine quick questions:<br>the right leads <span>booked</span>,<br>the wrong ones politely out</h1>
+  <p class="lede">A qualifying survey for home-service businesses. Every lead from an ad answers nine tap-to-answer questions on their phone. Renters asking for a new system and homes outside the service area get a polite exit; everyone else is scored 0–100 by the server, sent to booking and handed to the speed-to-lead system for an instant text.</p>
+  <div class="facts">
+    <div class="fact"><small>Offer it proves</small><b>Booked Jobs System · survey step</b></div>
+    <div class="fact"><small>Offer price</small><b>$500 Proof Week build fee</b></div>
+    <div class="fact"><small>Built on</small><b>Formbricks engine + PocketBase, credited</b></div>
+    <div class="fact"><small>Status</small><b>34/34 tests pass · not deployed</b></div>
+  </div>
+  <div class="hero"><img src="../screenshots/insights-desktop.png" alt="Survey insights"></div>
+  <p class="note-demo">Demo data only: "Peak Comfort HVAC" is a fictional company and the insights show generated demo responses. Offer price from trxmode.com, checked 28 Nov 2026 ($997/mo listed on 27 Nov). Demo video: docs/demo.mp4 (51 sec).</p>
+</section>
+
+<section class="page">
+  <h2><i>1</i>Context</h2>
+  <p>HVAC companies pay for leads from Facebook and Google ads, and many of those leads can't become jobs: renters who can't approve a new system, homes outside the area the techs cover, people just browsing. The office calls every one, and the good leads wait in the same queue as the poor ones.</p>
+  <p>This is project 2 of 10 in the TRXmode portfolio. It sits in front of project 1 (speed-to-lead): the survey decides who is worth an instant text, and project 1 sends it.</p>
+
+  <h2><i>2</i>Problem</h2>
+  <div class="two">
+    <ul><li><b>Calling every lead wastes time.</b> Renters wanting a new system and out-of-area homes can't be booked.</li>
+        <li><b>No priority.</b> "No heat today" waits behind "tune-up next year".</li></ul>
+    <ul><li><b>Long forms lose people,</b> and the owner can't see where.</li>
+        <li><b>Qualified leads still go cold</b> if nobody answers them fast.</li></ul>
+  </div>
+
+  <h2><i>3</i>Our role</h2>
+  <div class="two role">
+    <div class="card"><h3>Built by us</h3><p>The survey definition and branching; the survey page (tap-to-answer, live service-area check, contact step, four endings); the survey store (answers saved as given, not-a-fit rules, server scoring, hand-off with retries); the booking placeholder; five owner pages; 34 automated tests; the FRD and screen designs.</p></div>
+    <div class="card"><h3>From open source and tools</h3><p>The Formbricks survey engine (MIT) renders the questions and jump rules, unchanged; the Formbricks app (AGPLv3) wasn't used. PocketBase (MIT) is the database, API, admin and rate limiter. Built with AI-assisted development (Claude Code); Dribbble shots studied for layout, credited.</p></div>
+  </div>
+
+  <h2><i>4</i>Process</h2>
+  <p><b>Requirements first:</b> an FRD with 16 requirements, 7 business rules, 8 acceptance tests and approved mockups. <b>Engine check first:</b> the engine has no documentation and Docker wasn't available, so milestone 1 proved it in a day. Then <b>five milestones</b>, each tested on throwaway servers.</p>
+  <div class="decisions">
+    <div class="card"><h3>Embed the MIT engine, not the whole app</h3><p>Real Formbricks rendering and branching, without Docker or AGPL code.</p><span class="t">Trade-off: no drag-and-drop builder; the survey is a definition file.</span></div>
+    <div class="card"><h3>The server decides</h3><p>Answers are checked against the definition; score, tier and ending come from stored answers only.</p><span class="t">Trade-off: a request per answer, so one retry and recovery at Q9.</span></div>
+    <div class="card"><h3>Branching the engine can't express</h3><p>Its rules see only the current answer; question 8 depends on question 1, so the page orders the right variant.</p><span class="t">Trade-off: a small page-side rule, covered by tests.</span></div>
+    <div class="card"><h3>Hand-off never blocks the homeowner</h3><p>5-second limit, retries every 2 minutes, double taps handled once.</p><span class="t">Trade-off: a failed hand-off waits up to 2 minutes for its text.</span></div>
+  </div>
+
+</section>
+
+<section class="page break">
+  <h2><i>5</i>Solution</h2>
+  <div class="diagram" style="margin:0 0 4mm">
+    <svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#667085"/></marker></defs>
+      <g stroke="#667085" stroke-width="1.4" fill="none" marker-end="url(#a)">
+        <path d="M108 44 H136"/><path d="M266 44 H294"/><path d="M424 30 H462"/><path d="M359 66 V96"/>
+        <path d="M424 120 H462"/><path d="M424 132 V170 H462"/><path d="M560 120 H588"/>
+      </g>
+      <g font-weight="600">
+        <rect x="8" y="22" width="100" height="44" rx="8" fill="#f3f5f8"/><text x="58" y="41" fill="#141a26" text-anchor="middle">Ad, website</text><text x="58" y="56" fill="#141a26" text-anchor="middle">or text link</text>
+        <rect x="138" y="22" width="128" height="44" rx="8" fill="#121826"/><text x="202" y="41" fill="#fff" text-anchor="middle">Survey page</text><text x="202" y="56" fill="#c9d1e0" text-anchor="middle" font-weight="400">Formbricks engine</text>
+        <rect x="296" y="22" width="128" height="44" rx="8" fill="#eaf0ff"/><text x="360" y="41" fill="#3056d3" text-anchor="middle">Survey store</text><text x="360" y="56" fill="#3056d3" text-anchor="middle" font-weight="400">each answer saved</text>
+        <rect x="464" y="10" width="190" height="40" rx="8" fill="#eef1f6"/><text x="559" y="27" fill="#475066" text-anchor="middle">Not a fit: polite exit</text><text x="559" y="41" fill="#475066" text-anchor="middle" font-weight="400">renter + new system · out of area</text>
+        <rect x="296" y="98" width="128" height="44" rx="8" fill="#fff4dd"/><text x="360" y="117" fill="#9a6200" text-anchor="middle">Q9 contact → score</text><text x="360" y="132" fill="#9a6200" text-anchor="middle" font-weight="400">0–100, server side</text>
+        <rect x="464" y="98" width="96" height="44" rx="8" fill="#e7f6ee"/><text x="512" y="117" fill="#12855a" text-anchor="middle">Hot / Warm</text><text x="512" y="132" fill="#12855a" text-anchor="middle" font-weight="400">booking page</text>
+        <rect x="590" y="98" width="122" height="44" rx="8" fill="#ffb547"/><text x="651" y="117" fill="#121826" text-anchor="middle">Project 01</text><text x="651" y="132" fill="#121826" text-anchor="middle" font-weight="400">instant text</text>
+        <rect x="464" y="152" width="248" height="36" rx="8" fill="#f3eefe"/><text x="588" y="174" fill="#6d28d9" text-anchor="middle">Cold → project 01 follow-ups only</text>
+        <rect x="8" y="152" width="258" height="36" rx="8" fill="#f3f5f8"/><text x="137" y="174" fill="#141a26" text-anchor="middle">Owner pages: insights, responses, scoring, area</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="two">
+    <ul>
+      <li><b>Survey:</b> nine questions, one per screen, tap to answer; question 8 asks budget for a new system, symptom for a repair.</li>
+      <li><b>Not a fit:</b> renter + new system stops after Q3 (renters wanting repairs continue, flagged); out-of-area ZIP stops after Q4. Never texted.</li>
+      <li><b>Scoring:</b> urgency, ownership, system age, need, budget or symptom. Hot 70+, Warm 40–69, Cold below 40, all editable.</li>
+    </ul>
+    <ul>
+      <li><b>Routing:</b> Hot/Warm see the booking page and get project 1's instant text; Cold get its follow-ups only.</li>
+      <li><b>Owner pages:</b> insights with drop-off per question, responses with every answer and the score breakdown, CSV export, scoring, service area, settings.</li>
+    </ul>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-top:3mm"><img src="../screenshots/survey-q1.png" alt="Question 1" style="width:100%;height:74mm;object-fit:contain;object-position:top;border:1px solid #e4e7ed;border-radius:6px;background:#fff"><img src="../screenshots/survey-zip.png" alt="ZIP check" style="width:100%;height:74mm;object-fit:contain;object-position:top;border:1px solid #e4e7ed;border-radius:6px;background:#fff"><img src="../screenshots/end-qualified.png" alt="Qualified" style="width:100%;height:74mm;object-fit:contain;object-position:top;border:1px solid #e4e7ed;border-radius:6px;background:#fff"><img src="../screenshots/end-renter.png" alt="Not a fit" style="width:100%;height:74mm;object-fit:contain;object-position:top;border:1px solid #e4e7ed;border-radius:6px;background:#fff"></div>
+  <p class="cap">On a phone: question 1, the live service-area check, a qualified ending and a renter's polite exit.</p>
+  <div style="height:50mm;overflow:hidden;border:1px solid #e4e7ed;border-radius:6px;margin-top:3mm"><img src="../screenshots/responses-desktop.png" alt="Responses" style="width:100%;display:block"></div>
+  <p class="cap">Responses: Hot leads first, every answer and how the score was built.</p>
+</section>
+
+<section class="page break">
+  <h2><i>6</i>Result</h2>
+  <p><b>All figures come from a local laptop: project 1 in demo mode (messages logged, not sent) and generated demo responses. There are no real leads yet.</b></p>
+  <table>
+    <tr><th style="width:46%">What</th><th>Result</th></tr>
+    <tr><td>Hot lead finishes the survey → project 1's instant text logged</td><td><b>0.5 s</b>, live run with both projects connected</td></tr>
+    <tr><td>Cold lead</td><td><b>Follow-ups only</b>: stored in project 1's follow-up stage, 0 messages</td></tr>
+    <tr><td>Renter asking for a new system / out-of-area ZIP</td><td><b>Stopped after Q3 / Q4</b>, never handed off</td></tr>
+    <tr><td>Automated tests</td><td><b>34 / 34 pass</b> (13 unit, 21 end-to-end); project 1 still <b>22 / 22</b></td></tr>
+    <tr><td>Insights numbers</td><td><b>Match a hand count</b> for 7, 30 and 90 days, every drop-off bar included</td></tr>
+    <tr><td>Code review</td><td><b>7 issues fixed</b>, incl. a double hand-off on double tap and bots getting strangers texted</td></tr>
+    <tr><td>Layout defects found on desktop and phone, fixed</td><td><b>8</b>, no sideways scrolling at 360 px, no console errors</td></tr>
+  </table>
+  <div class="warn"><b>Not measured yet:</b> how many real people finish and where they stop (the insights show 122 generated demo responses), whether filtering cuts the office's call time, lead-to-booking rates, and real SMS delivery. These need a pilot with real ad traffic.</div>
+
+  <h2><i>7</i>Next steps</h2>
+  <div class="two">
+    <ul><li>Pilot behind one ad campaign: completion, drop-off and booked rate against a plain form.</li>
+        <li>Real calendar instead of the booking placeholder (project 3), with its own booking id.</li></ul>
+    <ul><li>CAPTCHA or proxy rate limit in front of the public survey; clean up old stopped responses.</li>
+        <li>A question editor for the owner, if clients want to change the questions.</li></ul>
+  </div>
+  <div class="foot"><span>TRXmode AI Systems · a brand of Wolfpack Ventures LLC · Detroit, MI</span><span>Formbricks survey engine, MIT · PocketBase, MIT · Demo data only</span></div>
+</section>
+</body>
+</html>

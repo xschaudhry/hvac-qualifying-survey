@@ -32,8 +32,8 @@ Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formb
 - [x] 60-second demo recorded (`docs/demo.mp4`, 51 s)
 
 ## 5. Document
-- [ ] Case study drafted (7 sections), every claim checked
-- [ ] `docs/02-hvac-survey-case-study.pdf` exported
+- [x] Case study drafted (7 sections), every claim checked
+- [x] `docs/02-hvac-survey-case-study.pdf` exported (4 pages)
 
 ## 6. Portfolio + CV
 - [ ] `portfolio/projects.json` entry added

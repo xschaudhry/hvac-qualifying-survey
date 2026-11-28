@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Questions &amp; scoring · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="app" class="shell" hidden>
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head"><div><h1>Questions &amp; scoring</h1><p>The nine questions, the points each answer adds, and where Hot, Warm and Cold start. Changes apply to new responses.</p></div></header>
+    <form id="form" class="settings" novalidate>
+      <section class="panel">
+        <h2>Tiers</h2>
+        <div class="cut">
+          <label>Hot from <input name="hot_min" type="number" min="1" max="100" step="1"></label>
+          <label>Warm from <input name="warm_min" type="number" min="0" max="99" step="1"></label>
+          <span class="hint" style="margin:0">Below Warm is Cold. Hot and Warm see the booking button; Cold gets follow-ups only.</span>
+        </div>
+        <div class="example" id="example"></div>
+      </section>
+      <section class="panel">
+        <h2>Questions <small>points per answer, 0–100 (the total is capped at 100)</small></h2>
+        <div class="qlist" id="qlist"></div>
+      </section>
+      <div class="savebar"><span class="err" id="err" role="alert"></span><button type="submit" class="act" id="save">Save scoring</button></div>
+    </form>
+  </main>
+</div>
+<script src="common.js"></script>
+<script src="scoring.js"></script>
+</body>
+</html>

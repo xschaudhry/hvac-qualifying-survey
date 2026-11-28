@@ -1,6 +1,6 @@
 # Project 02 plan: 9-question HVAC qualifying survey
 
-Status: FRD approved 28 Nov 2026 (defaults D-1 to D-5). M1 done 28 Nov: engine check passed, see `docs/m1-engine-check.md`. M2 done 28 Nov: AC-01 to AC-06 pass (API tests + browser walkthrough). M3 done 28 Nov: AC-07 passes live with project 01 running (instant text 0.5 s after the survey).
+Status: FRD approved 28 Nov 2026 (defaults D-1 to D-5). M1 done 28 Nov: engine check passed, see `docs/m1-engine-check.md`. M2 done 28 Nov: AC-01 to AC-06 pass (API tests + browser walkthrough). M3 done 28 Nov: AC-07 passes live with project 01 running (instant text 0.5 s after the survey). M4 done 28 Nov: AC-08 passes (insights match a hand count for 7/30/90 days; all pages at 1440 px and 360 px, no console errors).
 FRD: `docs/02-hvac-survey-FRD.pdf` (source `docs/FRD.html`, mockups in `docs/mockups/`).
 
 | Milestone | Delivers | Done when |

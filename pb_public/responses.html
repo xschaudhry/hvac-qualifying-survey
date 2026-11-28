@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Responses · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="app" class="shell" hidden>
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head">
+      <div><h1>Responses</h1><p>Every survey response, scored by the server. Call the Hot ones first.</p></div>
+      <div class="tools"><button class="act soft" id="csv">Export CSV</button></div>
+    </header>
+    <div class="resprow">
+      <section class="panel">
+        <div class="toolbar">
+          <div class="range tabs" role="group" aria-label="Filter by result" id="tabs"></div>
+          <label class="nowrap">Sort <select id="sort"><option value="-started_at">Newest first</option><option value="-score">Highest score</option></select></label>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl resp">
+            <thead><tr><th>Lead</th><th>Needs</th><th>Score</th><th>Result</th><th>Next</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <button class="act soft more-btn" id="more" hidden>Load more</button>
+      </section>
+      <section class="panel detail" id="detail" aria-live="polite"><p class="empty">Pick a response to see every answer and how it was scored.</p></section>
+    </div>
+  </main>
+</div>
+<script src="common.js"></script>
+<script src="responses-common.js"></script>
+<script src="responses.js"></script>
+</body>
+</html>

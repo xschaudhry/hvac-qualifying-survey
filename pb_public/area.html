@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Service area · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="app" class="shell" hidden>
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head"><div><h1>Service area</h1><p>ZIP codes your techs cover. Anyone else gets a polite "not in our area" at question 4.</p></div></header>
+    <section class="panel" style="max-width:820px">
+      <form class="addrow" id="add" novalidate>
+        <label>ZIP code<input name="zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" required></label>
+        <label>Area name<input name="area" maxlength="80" required placeholder="e.g. Detroit (Midtown)"></label>
+        <button class="act" type="submit">Add ZIP</button>
+        <span class="err" id="err" role="alert"></span>
+      </form>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>ZIP</th><th>Area</th><th>Covered</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="count" style="margin-top:12px"></p>
+    </section>
+  </main>
+</div>
+<script src="common.js"></script>
+<script src="area.js"></script>
+</body>
+</html>

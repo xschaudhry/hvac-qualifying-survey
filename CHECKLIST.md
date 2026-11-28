@@ -15,7 +15,7 @@ Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formb
 - [x] Branding, demo data and copy replaced (Peak Comfort HVAC, 122 demo responses)
 - [x] Feature 1 working end to end: 9 questions, branching, stops, scoring (M2)
 - [x] Feature 2 working: routing, booking placeholder, hand-off to project 01 (M3)
-- [ ] Feature 3 working
+- [x] Feature 3 working: owner pages (insights, responses, scoring, service area, settings) (M4)
 - [ ] Commits are small and clearly named
 
 ## 3. Quality

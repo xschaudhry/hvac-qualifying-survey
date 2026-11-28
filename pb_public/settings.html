@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Settings · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="app" class="shell" hidden>
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head"><div><h1>Settings</h1><p>Business details, where qualified leads go, and what each ending says.</p></div></header>
+    <form id="form" class="settings" novalidate>
+      <section class="panel">
+        <h2>Business</h2>
+        <div class="grid2">
+          <label>Business name<input name="business_name" required maxlength="120"></label>
+          <label>Business phone <small>shown on every ending</small><input name="business_phone" maxlength="30" inputmode="tel"></label>
+          <label class="wide">Booking page <small>where "Pick a time" goes; the response id is added as ?r=…</small><input name="booking_url" maxlength="300" placeholder="/book.html"></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Hand-off to speed-to-lead (project 01)</h2>
+        <div class="status" id="status"></div>
+        <label class="switch" style="flex-direction:row;font-weight:600"><input type="checkbox" name="handoff_enabled"> Send qualified and Cold leads to project 01</label>
+        <label>Project 01 survey webhook<input name="handoff_url" maxlength="300" placeholder="http://localhost:5678/webhook/lead/survey"></label>
+        <p class="hint">Hot and Warm leads get project 01's instant text; Cold leads get its follow-ups only. Not-a-fit leads are never sent. The shared secret is <code>HANDOFF_SECRET</code> in this project's <code>.env</code> (same value as project 01's <code>WEBHOOK_SECRET</code>); it is never stored here.</p>
+      </section>
+      <section class="panel">
+        <h2>What each ending says</h2>
+        <p class="hint">The heading is fixed ("Good news, Maria. We can help." and so on); this is the line under it. Placeholders: <code>{name}</code> (first name) <code>{business_name}</code> <code>{business_phone}</code>. The homeowner never sees their score.</p>
+        <label>Qualified (Hot or Warm)<textarea name="txt_qualified" rows="2" maxlength="400"></textarea></label>
+        <label>Cold<textarea name="txt_cold" rows="2" maxlength="400"></textarea></label>
+        <label>Not a fit: renter asking for a new system<textarea name="txt_not_fit_renter" rows="2" maxlength="400"></textarea></label>
+        <label>Not a fit: outside the service area<textarea name="txt_not_fit_area" rows="2" maxlength="400"></textarea></label>
+      </section>
+      <div class="savebar"><span class="err" id="err" role="alert"></span><button type="submit" class="act" id="save">Save settings</button></div>
+    </form>
+  </main>
+</div>
+<script src="common.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

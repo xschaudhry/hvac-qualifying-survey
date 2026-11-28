@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Survey insights · Peak Comfort HVAC</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="app" class="shell" hidden>
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Survey insights</h1>
+        <p>9-question HVAC survey · demo data · Formbricks survey engine</p>
+      </div>
+      <div class="range" role="group" aria-label="Date range">
+        <button data-days="7">7 days</button><button data-days="30" class="on">30 days</button><button data-days="90">90 days</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="row2">
+      <section class="panel">
+        <h2>Where people drop off <small>answered each question</small></h2>
+        <div class="fun" id="fun"></div>
+        <p class="legend2" id="legend"></p>
+        <div class="srcs" id="srcs"></div>
+      </section>
+      <section class="panel">
+        <h2>Latest responses <a href="responses.html">All responses →</a></h2>
+        <div class="table-wrap">
+          <table class="tbl latest">
+            <thead><tr><th>Lead</th><th>Needs</th><th>Score</th><th>Result</th><th>Next</th></tr></thead>
+            <tbody id="latest"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="common.js"></script>
+<script src="responses-common.js"></script>
+<script src="insights.js"></script>
+</body>
+</html>

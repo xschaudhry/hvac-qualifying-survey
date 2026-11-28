@@ -250,3 +250,57 @@ test("FR-09: the booking page gets the first name for a qualified response only"
   const page = await fetch(PB + "/book.html");
   assert.equal(page.status, 200);
 });
+
+// ---- M4: owner pages (FR-10 to FR-14, AC-08) ----
+test("owner routes need a sign-in; status never reveals the secret", async () => {
+  for (const pth of ["/api/survey/admin/insights?days=30", "/api/survey/admin/status"]) assert.equal((await call("GET", pth)).status, 401, pth);
+  const st = await adm("GET", "/api/survey/admin/status");
+  assert.equal(st.status, 200);
+  assert.deepEqual(Object.keys(st.body).sort(), ["handoff_failed", "handoff_secret_set"]);
+  assert.equal(st.body.handoff_secret_set, true);
+  assert.ok(!JSON.stringify(st.body).includes(SECRET));
+});
+
+test("AC-08: insights numbers match a hand count of the stored responses", async () => {
+  for (const days of [7, 30, 90]) {
+    const s = (await adm("GET", `/api/survey/admin/insights?days=${days}`)).body;
+    const from = s.from.replace("T", " ");
+    const all = (await adm("GET", `/api/collections/responses/records?perPage=500&filter=${encodeURIComponent(`started_at >= '${from}'`)}`)).body.items;
+    const count = (f) => all.filter(f).length;
+    assert.equal(s.started, all.length, `started ${days}`);
+    assert.equal(s.qualified, count((x) => x.outcome === "qualified"));
+    assert.equal(s.hot, count((x) => x.outcome === "qualified" && x.tier === "hot"));
+    assert.equal(s.completed, count((x) => x.outcome === "qualified" || x.outcome === "cold"));
+    assert.equal(s.not_fit_renter, count((x) => x.outcome === "not_fit_renter"));
+    assert.equal(s.not_fit_area, count((x) => x.outcome === "not_fit_area"));
+    assert.equal(s.stopped, count((x) => x.outcome === "in_progress" || x.outcome === "abandoned"));
+    for (const f of s.funnel) {
+      assert.equal(f.answered, count((x) => x.answered_count >= f.step), `answered step ${f.step} (${days} days)`);
+      assert.equal(f.dropped, count((x) => (x.outcome === "in_progress" || x.outcome === "abandoned") && x.answered_count === f.step - 1), `dropped step ${f.step}`);
+    }
+    const d = all.filter((x) => x.outcome === "qualified" || x.outcome === "cold").map((x) => x.duration_s).sort((a, b) => a - b);
+    const m = d.length ? (d.length % 2 ? d[(d.length - 1) / 2] : (d[d.length / 2 - 1] + d[d.length / 2]) / 2) : null;
+    assert.equal(s.median_s, m);
+  }
+});
+
+test("FR-12: a ZIP added to the service area is accepted straight away; a switched-off one is not", async () => {
+  assert.equal((await call("GET", "/api/survey/zip/48226")).body.in_area, false);
+  const z = await adm("POST", "/api/collections/service_area/records", { zip: "48226", area: "Detroit (Downtown)", active: true });
+  assert.equal(z.status, 200);
+  assert.deepEqual((await call("GET", "/api/survey/zip/48226")).body, { in_area: true, area: "Detroit (Downtown)" });
+  assert.equal((await adm("POST", "/api/collections/service_area/records", { zip: "48226", area: "Again", active: true })).status, 400, "no duplicate ZIPs");
+  assert.equal((await adm("POST", "/api/collections/service_area/records", { zip: "4822", area: "Bad", active: true })).status, 400, "5 digits only");
+  await adm("PATCH", `/api/collections/service_area/records/${z.body.id}`, { active: false });
+  assert.equal((await call("GET", "/api/survey/zip/48226")).body.in_area, false);
+});
+
+test("FR-13/FR-14: tier cut-offs and ending wording from settings are used", async () => {
+  const st = (await adm("GET", "/api/collections/settings/records")).body.items[0];
+  await adm("PATCH", `/api/collections/settings/records/${st.id}`, { hot_min: 99, warm_min: 96, txt_cold: "Thanks {name}, we'll call from {business_phone}." });
+  const r = await complete(REPAIR, "Ella Novak", "3135550184");
+  assert.equal(r.c.body.result.outcome, "cold");
+  assert.equal(r.c.body.result.text, "Thanks Ella, we'll call from (313) 555-0100.");
+  assert.equal((await byToken(r.t)).tier, "cold");
+  await adm("PATCH", `/api/collections/settings/records/${st.id}`, { hot_min: 70, warm_min: 40, txt_cold: st.txt_cold });
+});

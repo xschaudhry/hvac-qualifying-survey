@@ -43,4 +43,4 @@ Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formb
 
 ## 7. Share + review
 - [x] LinkedIn post drafted (owner posts): `docs/linkedin-post.md`
-- [ ] Review note in `REVIEWS.md`
+- [x] Review note in `REVIEWS.md` (week ending 29 Nov 2026)

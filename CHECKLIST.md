@@ -7,7 +7,7 @@ Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formb
 
 ## 1. Plan
 - [x] Source engine downloaded, running, checked (`docs/m1-engine-check.md`)
-- [ ] Scope written (Brainstorming skill)
+- [x] Scope written (FRD section 11: in and out of scope)
 - [x] `PLAN.md` with 5 steps
 - [x] Repo created, first commit
 
@@ -16,7 +16,7 @@ Source repo: https://github.com/formbricks/formbricks (MIT survey engine: @formb
 - [x] Feature 1 working end to end: 9 questions, branching, stops, scoring (M2)
 - [x] Feature 2 working: routing, booking placeholder, hand-off to project 01 (M3)
 - [x] Feature 3 working: owner pages (insights, responses, scoring, service area, settings) (M4)
-- [ ] Commits are small and clearly named
+- [x] Commits are small and clearly named (one per milestone plus fixes)
 
 ## 3. Quality
 - [x] Validation and error handling
